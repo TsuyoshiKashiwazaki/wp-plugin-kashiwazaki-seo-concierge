@@ -176,7 +176,9 @@ class Ks_Concierge_OpenAI {
 	 * @return WP_Error|null
 	 */
 	public static function availability_error( $role ) {
-		if ( ! Ks_Concierge_Settings::has_key( $role ) ) {
+		if ( Ks_Concierge_Settings::custom_base_missing( $role ) ) {
+			$error = new WP_Error( 'ks_concierge_bad_base', __( 'カスタム (OpenAI互換) の接続先URLが未設定のため、AI呼び出しを停止しています。', 'kashiwazaki-seo-concierge' ) );
+		} elseif ( ! Ks_Concierge_Settings::has_key( $role ) ) {
 			$error = new WP_Error( 'ks_concierge_no_key', __( 'AI API key is not configured.', 'kashiwazaki-seo-concierge' ) );
 		} elseif ( self::is_breaker_open( $role ) ) {
 			$error = new WP_Error( 'ks_concierge_cost_limit', __( 'AI spending limit reached; requests are blocked until the limit resets or is raised.', 'kashiwazaki-seo-concierge' ) );
@@ -306,9 +308,17 @@ class Ks_Concierge_OpenAI {
 			'input' => array_values( $inputs ),
 		);
 		// The OpenAI-only "dimensions" parameter (text-embedding-3-*); other
-		// providers use fixed-dimension models and reject it.
-		if ( 'openai' === $provider && 0 === strpos( $model, 'text-embedding-3' ) && $dims > 0 && 1536 !== $dims ) {
-			$body['dimensions'] = $dims;
+		// providers use fixed-dimension models and reject it. It is sent only when
+		// the configured size differs from the model's native size: the default
+		// install (3-small + 1536) keeps its original payload, which matters for
+		// OpenAI-compatible relays that reject unknown body keys, while 3-large +
+		// 1536 is pinned instead of silently returning 3072 values that would
+		// disagree with every stored vector.
+		if ( 'openai' === $provider && 0 === strpos( $model, 'text-embedding-3' ) && $dims > 0 ) {
+			$native = ( false !== strpos( $model, '-3-large' ) ) ? 3072 : 1536;
+			if ( $dims !== $native ) {
+				$body['dimensions'] = $dims;
+			}
 		}
 		$response = self::request( '/embeddings', $body, 'embed' );
 		if ( is_wp_error( $response ) ) {
@@ -468,6 +478,212 @@ class Ks_Concierge_OpenAI {
 	}
 
 	/**
+	 * Fetch the provider's model catalogue for a role (GET {base}/models).
+	 *
+	 * The settings screen passes the provider / base URL / key currently on the
+	 * form so the picker can list models for a provider that is not saved yet.
+	 * Key and base are bound together: the form's base URL is honoured only when
+	 * the form also supplies the key that goes with it. A key already stored for
+	 * a provider is sent only to that provider's saved or default base — never to
+	 * a base typed into the form — so this endpoint cannot be used to carry a
+	 * stored key off to an arbitrary host. Remote hosts are fetched through
+	 * wp_safe_remote_get() (private and reserved addresses refused, no redirects).
+	 * Two endpoints bypass that check: a loopback host (a local Ollama), and the
+	 * base already saved for this role, which is what send() posts to unvalidated
+	 * for real traffic — refusing it here would protect nothing.
+	 *
+	 * Results are cached per role / provider / base / key fingerprint for one
+	 * hour; $refresh bypasses the cache. An empty list is never cached, so the
+	 * next click simply asks the vendor again.
+	 *
+	 * This GET /models probe is not routed through send(), so it is neither
+	 * counted by nor blocked by the cost breaker. OpenAI, Z.AI and Ollama Cloud
+	 * do not bill it; a custom endpoint is whatever the administrator points at,
+	 * but the probe is one explicit click, cached for an hour, admin-only.
+	 *
+	 * @param string $role     embed|chat.
+	 * @param bool   $refresh  Ignore the cached list.
+	 * @param array  $override Optional form values: provider, api_base, api_key.
+	 * @return array{models:string[],provider:string,base:string,cached:bool,fetched_at:int,notice:string}|WP_Error
+	 */
+	public static function list_models( $role, $refresh = false, array $override = array() ) {
+		$role  = ( 'embed' === $role ) ? 'embed' : 'chat';
+		$saved = Ks_Concierge_Settings::get_provider( $role );
+
+		$provider = $saved;
+		if ( isset( $override['provider'] ) && '' !== (string) $override['provider'] ) {
+			if ( ! in_array( $override['provider'], Ks_Concierge_Settings::PROVIDERS, true ) ) {
+				return new WP_Error( 'ks_concierge_bad_provider', __( 'サービスの指定が正しくありません。', 'kashiwazaki-seo-concierge' ) );
+			}
+			$provider = $override['provider'];
+		}
+
+		$typed_key  = isset( $override['api_key'] ) ? trim( (string) $override['api_key'] ) : '';
+		$typed_base = isset( $override['api_base'] ) ? untrailingslashit( trim( (string) $override['api_base'] ) ) : '';
+		$saved_base = ( $provider === $saved ) ? Ks_Concierge_Settings::get_api_base( $role ) : '';
+		$notice     = '';
+
+		// The form's base URL is used only together with a key typed on the same
+		// form; otherwise the provider's stored or default base applies, and the
+		// response says so rather than silently probing a different endpoint.
+		$base = ( '' !== $typed_key ) ? $typed_base : '';
+		if ( '' === $base ) {
+			$base = ( $provider === $saved )
+				? $saved_base
+				: untrailingslashit( Ks_Concierge_Settings::provider_default_base( $provider, $role ) );
+			if ( '' !== $typed_base && $typed_base !== $base ) {
+				$notice = __( '入力した接続先URLを試すにはAPIキーも入力してください。今回は保存済み（または既定）の接続先に問い合わせました。', 'kashiwazaki-seo-concierge' );
+			}
+		}
+
+		// A custom endpoint has no vendor of its own: its stored key belongs to its
+		// stored base, and its "default" base is another vendor's host. So the
+		// picker only talks to a custom endpoint whose URL is actually known — the
+		// one saved for this role, or one typed together with its key.
+		if ( 'custom' === $provider ) {
+			$stored_custom_base = trim( (string) Ks_Concierge_Settings::get( ( 'embed' === $role ) ? 'embed_api_base' : 'chat_api_base', '' ) );
+			$custom_known       = ( '' !== $typed_key && '' !== $typed_base ) || ( $provider === $saved && '' !== $stored_custom_base );
+			if ( ! $custom_known ) {
+				return new WP_Error( 'ks_concierge_bad_base', __( 'カスタム（OpenAI互換）は「接続先URL」と「APIキー」を入力してから「モデル一覧を取得」を押してください。', 'kashiwazaki-seo-concierge' ) );
+			}
+		}
+
+		$scheme = strtolower( (string) wp_parse_url( $base, PHP_URL_SCHEME ) );
+		if ( ! in_array( $scheme, array( 'http', 'https' ), true ) || '' === (string) wp_parse_url( $base, PHP_URL_HOST ) ) {
+			return new WP_Error( 'ks_concierge_bad_base', __( '接続先URLの形式が正しくありません。http:// または https:// で始まるURLを指定してください。', 'kashiwazaki-seo-concierge' ) );
+		}
+		$is_local = Ks_Concierge_Settings::base_host_is_local( $base );
+		// The base already saved for this role is what send() posts to for real
+		// traffic, unvalidated; refusing it here would protect nothing and only
+		// block the picker on hosts or ports WordPress' safe fetch does not allow.
+		$is_saved_base = ( $provider === $saved && $base === $saved_base );
+		$use_safe      = ! $is_local && ! $is_saved_base;
+		if ( $use_safe && ! wp_http_validate_url( $base ) ) {
+			return new WP_Error( 'ks_concierge_bad_base', __( 'この接続先URLには送信できません（内部ネットワーク・無効なホスト、または 80 / 443 / 8080 以外のポートは拒否されます）。', 'kashiwazaki-seo-concierge' ) );
+		}
+
+		if ( '' !== $typed_key ) {
+			$key = $typed_key;
+		} elseif ( $provider === $saved ) {
+			$key = Ks_Concierge_Settings::get_api_key_for( $role, $provider );
+		} else {
+			// A provider other than the saved one: the request goes to that
+			// provider's own host, so only the key stored for that very provider
+			// may travel with it. The role-wide wp-config constant is skipped — it
+			// was set up for the saved provider and must not reach another vendor.
+			$key = Ks_Concierge_Settings::get_stored_provider_key( $role, $provider );
+		}
+		if ( '' === $key && ! $is_local ) {
+			return new WP_Error( 'ks_concierge_no_key', __( 'このサービスのAPIキーがまだありません。「APIキー」欄に入力してから「モデル一覧を取得」を押してください（保存は不要です）。', 'kashiwazaki-seo-concierge' ) );
+		}
+
+		// Cache per credential as well: a salted fingerprint of the key (never the
+		// key itself) keeps lists fetched with different accounts apart.
+		$fingerprint = ( '' === $key ) ? 'nokey' : substr( hash_hmac( 'sha256', $key, wp_salt( 'auth' ) ), 0, 12 );
+		$cache_key   = 'ks_concierge_models_' . $role . '_' . substr( sha1( $provider . '|' . $base ), 0, 12 ) . '_' . $fingerprint;
+		if ( ! $refresh ) {
+			$cached = get_transient( $cache_key );
+			if ( is_array( $cached ) && isset( $cached['models'] ) && is_array( $cached['models'] ) ) {
+				$cached['cached'] = true;
+				$cached['notice'] = $notice;
+				return $cached;
+			}
+		}
+
+		$headers = array( 'Accept' => 'application/json' );
+		if ( '' !== $key ) {
+			$headers['Authorization'] = 'Bearer ' . $key;
+		}
+		$default_timeout = ( 'embed' === $role ) ? 30 : 60; // Same defaults as send().
+		$args            = array(
+			'timeout'     => (int) apply_filters( 'ks_concierge_ai_timeout', $default_timeout, $role ),
+			'headers'     => $headers,
+			'redirection' => 0,
+		);
+		$result = $use_safe
+			? wp_safe_remote_get( $base . '/models', $args )
+			: wp_remote_get( $base . '/models', $args );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		$code = (int) wp_remote_retrieve_response_code( $result );
+		$data = json_decode( wp_remote_retrieve_body( $result ), true );
+		if ( $code < 200 || $code >= 300 || ! is_array( $data ) ) {
+			return new WP_Error( 'ks_concierge_http_' . $code, self::error_message( $result ) );
+		}
+		$ids = array();
+		foreach ( (array) ( isset( $data['data'] ) ? $data['data'] : array() ) as $item ) {
+			if ( is_array( $item ) && isset( $item['id'] ) && is_string( $item['id'] ) && '' !== $item['id'] ) {
+				$ids[] = $item['id'];
+			}
+		}
+		$ids = self::filter_model_ids( array_values( array_unique( $ids ) ), $provider, $role );
+		rsort( $ids, SORT_NATURAL | SORT_FLAG_CASE );
+		$out = array(
+			'models'     => array_values( $ids ),
+			'provider'   => $provider,
+			'base'       => $base,
+			'cached'     => false,
+			'fetched_at' => time(),
+		);
+		if ( ! empty( $out['models'] ) ) {
+			set_transient( $cache_key, $out, HOUR_IN_SECONDS );
+		}
+		$out['notice'] = $notice; // Depends on the form values, so never cached.
+		return $out;
+	}
+
+	/**
+	 * Keep only the model ids a role can use from a provider's full catalogue.
+	 *
+	 * Only OpenAI's list is narrowed: it mixes chat, embedding, audio, image,
+	 * moderation and dated snapshot ids, so the chat picker keeps current chat
+	 * models and the embed picker keeps embedding models. Every other provider
+	 * (Ollama Cloud, Z.AI, a custom endpoint) passes through untouched — their
+	 * embedding models (bge-m3, multilingual-e5, …) do not carry "embed" in the
+	 * id, and their chat lists are already chat-only.
+	 *
+	 * @param string[] $ids      Model ids.
+	 * @param string   $provider Provider id.
+	 * @param string   $role     embed|chat.
+	 * @return string[]
+	 */
+	public static function filter_model_ids( array $ids, $provider, $role ) {
+		if ( 'openai' === $provider ) {
+			if ( 'embed' === $role ) {
+				$ids = array_filter( $ids, function ( $id ) {
+					return false !== stripos( $id, 'embed' );
+				} );
+			} else {
+				$ids = array_filter( $ids, function ( $id ) {
+					if ( ! preg_match( '/^(gpt-|chatgpt-|o[1-9])/', $id ) ) {
+						return false;
+					}
+					// Non-chat families that do start with gpt-/chatgpt-/oN (legacy
+					// completion models such as davinci/babbage/code-* never pass the
+					// prefix gate above, so they are not listed here).
+					if ( preg_match( '/embedding|tts|whisper|audio|realtime|transcribe|moderation|image|search|instruct|deep-research|computer-use/', $id ) ) {
+						return false;
+					}
+					// Dated snapshots (…-2025-03-11, …-0613) duplicate their alias.
+					if ( preg_match( '/-\d{4}-\d{2}-\d{2}$/', $id ) || preg_match( '/-(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/', $id ) ) {
+						return false;
+					}
+					return true;
+				} );
+			}
+		}
+		/**
+		 * Filter the model ids offered in the settings picker.
+		 *
+		 * @param string[] $ids      Filtered ids.
+		 * @param string   $provider Provider id.
+		 * @param string   $role     embed|chat.
+		 */
+		return array_values( (array) apply_filters( 'ks_concierge_model_ids', array_values( $ids ), $provider, $role ) );
+	}
+
+	/**
 	 * Perform an authenticated POST request to the role's provider endpoint.
 	 *
 	 * @param string $endpoint Path beginning with a slash.
@@ -566,9 +782,12 @@ class Ks_Concierge_OpenAI {
 	 * @return array|WP_Error Decoded JSON array on success.
 	 */
 	protected static function send( $endpoint, array $body, $role ) {
-		// Hard cost guard at the single HTTP chokepoint: no matter which caller
-		// (or buggy/looping code path) reaches here, a tripped daily/monthly cap
-		// or token backstop blocks the paid request before it is sent.
+		// Hard cost guard at the HTTP chokepoint for every billed call: no matter
+		// which caller (or buggy/looping code path) reaches here, a tripped
+		// daily/monthly cap or token backstop blocks the paid request before it
+		// is sent. The one request that does not pass through here is the
+		// unmetered GET /models probe in list_models(), which is admin-only and
+		// deliberately unaffected by a tripped spend cap.
 		if ( self::is_breaker_open( $role ) ) {
 			return new WP_Error( 'ks_concierge_cost_limit', __( 'AI spending limit reached; request blocked.', 'kashiwazaki-seo-concierge' ) );
 		}
@@ -576,6 +795,11 @@ class Ks_Concierge_OpenAI {
 		$provider = Ks_Concierge_Settings::get_provider( $role );
 		$base     = Ks_Concierge_Settings::get_api_base( $role );
 		$key      = Ks_Concierge_Settings::get_api_key( $role );
+		// A custom endpoint whose URL was never saved resolves to '' on purpose:
+		// refusing here keeps its key from travelling to another vendor's host.
+		if ( '' === $base ) {
+			return new WP_Error( 'ks_concierge_bad_base', __( '接続先URLが未設定または無効なため、AI呼び出しを停止しています。AI・モデル で接続先URLを確認してください。', 'kashiwazaki-seo-concierge' ) );
+		}
 		if ( '' === $key && ! Ks_Concierge_Settings::is_local_free( $role ) ) {
 			return new WP_Error( 'ks_concierge_no_key', __( 'AI API key is not configured.', 'kashiwazaki-seo-concierge' ) );
 		}

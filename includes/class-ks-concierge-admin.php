@@ -29,6 +29,7 @@ class Ks_Concierge_Admin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_filter( 'plugin_action_links_' . KS_CONCIERGE_BASENAME, array( $this, 'action_links' ) );
 		add_action( 'wp_ajax_ks_concierge_sandbox', array( $this, 'ajax_sandbox' ) );
+		add_action( 'wp_ajax_ks_concierge_models', array( $this, 'ajax_models' ) );
 	}
 
 	/**
@@ -87,6 +88,8 @@ class Ks_Concierge_Admin {
 			array(
 				'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
 				'nonce'            => wp_create_nonce( 'ks_concierge_sandbox' ),
+				'modelsNonce'      => wp_create_nonce( 'ks_concierge_models' ),
+				'refetchLabel'     => __( '再取得', 'kashiwazaki-seo-concierge' ),
 				// Per-provider default base URL + suggested model, so switching the
 				// provider dropdown repopulates the base/model fields client-side.
 				'providerDefaults' => array(
@@ -172,10 +175,55 @@ class Ks_Concierge_Admin {
 					$base_key     = $ai_role . '_api_base';
 					$model_key    = $ai_def['model_key'];
 
-					$provider = isset( $in[ $provider_key ] ) && in_array( $in[ $provider_key ], $ai_def['providers'], true ) ? $in[ $provider_key ] : 'openai';
-					$base     = isset( $in[ $base_key ] ) ? esc_url_raw( trim( (string) $in[ $base_key ] ) ) : '';
+					$provider = isset( $in[ $provider_key ] ) ? sanitize_key( (string) $in[ $provider_key ] ) : '';
+					if ( ! in_array( $provider, $ai_def['providers'], true ) ) {
+						// Never fall back to a default service silently: the base URL and
+						// key posted alongside belong to the service that was chosen.
+						add_settings_error(
+							'ks_concierge',
+							'ks_concierge_provider_invalid_' . $ai_role,
+							sprintf(
+								/* translators: %s: role label (search AI / answer AI). */
+								__( '%s のサービスの指定が正しくありません。この項目（サービス・接続先・モデル名）は変更前の内容のままにしました。', 'kashiwazaki-seo-concierge' ),
+								$ai_def['label']
+							),
+							'error'
+						);
+						$ai_rolled_back[ $ai_role ] = true;
+						continue;
+					}
+					$raw_base = isset( $in[ $base_key ] ) ? trim( (string) $in[ $base_key ] ) : '';
+					// A bare hostname becomes https://… (own completion, so the result does
+					// not depend on the core version) — a key is never sent in clear text
+					// because the scheme was left out.
+					$base     = Ks_Concierge_Settings::sanitize_base_input( $raw_base );
 					$model    = isset( $in[ $model_key ] ) ? sanitize_text_field( $in[ $model_key ] ) : '';
 
+					// Only an absolute http(s) URL with a host is a usable base — the same
+					// test list_models() applies. sanitize_base_input() completes a bare
+					// host to https://… and blanks a scheme-less "host:port/path", but
+					// relative values ('/v1', '//host/v1', '#x', '?q') come through
+					// unchanged, and an empty base means "provider default" — for a
+					// custom endpoint that default is another vendor's host. Either way
+					// this role would silently send its key, the site content and every
+					// visitor question somewhere the administrator did not choose, or
+					// nowhere at all. Keep the stored set instead.
+					$base_scheme = strtolower( (string) wp_parse_url( $base, PHP_URL_SCHEME ) );
+					$base_ok     = ( '' !== $base && in_array( $base_scheme, array( 'http', 'https' ), true ) && '' !== (string) wp_parse_url( $base, PHP_URL_HOST ) );
+					if ( ( '' !== $raw_base && ! $base_ok ) || ( 'custom' === $provider && ! $base_ok ) ) {
+						add_settings_error(
+							'ks_concierge',
+							'ks_concierge_base_invalid_' . $ai_role,
+							sprintf(
+								/* translators: %s: role label (search AI / answer AI). */
+								__( '%s の接続先URLが正しくありません。http:// または https:// で始まるURLを入力してください（カスタム (OpenAI互換) では必須です）。この項目（サービス・接続先・モデル名）は変更前の内容のままにしました。', 'kashiwazaki-seo-concierge' ),
+								$ai_def['label']
+							),
+							'error'
+						);
+						$ai_rolled_back[ $ai_role ] = true;
+						continue; // Leave provider, base and model exactly as stored.
+					}
 					if ( '' === trim( $model ) ) {
 						add_settings_error(
 							'ks_concierge',
@@ -227,7 +275,7 @@ class Ks_Concierge_Admin {
 								'ks_concierge_key_not_saved_' . $role,
 								sprintf(
 									/* translators: %s: role label (search AI / answer AI). */
-									__( '%s のAPIキーも保存していません。サービスの設定が確定していないため、どのサービスのキーとして保存すべきか決められないためです。モデル名を入力してから、キーをもう一度貼り付けて保存してください。', 'kashiwazaki-seo-concierge' ),
+									__( '%s のAPIキーも保存していません。サービスの設定が確定していないため、どのサービスのキーとして保存すべきか決められないためです。サービス・接続先URL・モデル名を正しく入力してから、キーをもう一度貼り付けて保存してください。', 'kashiwazaki-seo-concierge' ),
 									( 'embed' === $role ) ? __( '検索AI', 'kashiwazaki-seo-concierge' ) : __( '回答AI', 'kashiwazaki-seo-concierge' )
 								),
 								'error'
@@ -501,6 +549,17 @@ class Ks_Concierge_Admin {
 					?>
 				</p></div>
 			<?php endif; ?>
+			<?php if ( Ks_Concierge_Settings::custom_base_missing( 'embed' ) || Ks_Concierge_Settings::custom_base_missing( 'chat' ) ) : ?>
+				<div class="notice notice-error"><p>
+					<?php
+					printf(
+						/* translators: %s: AI/model settings tab link. */
+						esc_html__( 'カスタム (OpenAI互換) の接続先URLが未設定のため、AI呼び出しを停止しています。%s で接続先URLを入力してください。', 'kashiwazaki-seo-concierge' ),
+						'<a href="' . esc_url( admin_url( 'admin.php?page=' . self::MENU_SLUG . '&tab=ai' ) ) . '">' . esc_html__( 'AI・モデル', 'kashiwazaki-seo-concierge' ) . '</a>'
+					);
+					?>
+				</p></div>
+			<?php endif; ?>
 			<?php
 			$ks_last_index = (int) get_option( 'ks_concierge_last_reindex', 0 );
 			if ( ! $ks_last_index ) :
@@ -696,16 +755,16 @@ class Ks_Concierge_Admin {
 
 				echo '<tr><td colspan="2"><hr><strong>' . esc_html__( '① 検索AI（質問に関係するページを探す）', 'kashiwazaki-seo-concierge' ) . '</strong></td></tr>';
 				$this->field_select( 'embed_provider', __( '検索AI：使うサービス', 'kashiwazaki-seo-concierge' ), $s['embed_provider'], $embed_provider_opts, __( '関連ページを探す検索AIに使うサービス。OpenAIが安価で確実です（GLMやOllama Cloudは検索には使えません）。', 'kashiwazaki-seo-concierge' ) );
-				$this->field_text( 'embed_api_base', __( '検索AI：接続先URL', 'kashiwazaki-seo-concierge' ), (string) $s['embed_api_base'], Ks_Concierge_Settings::provider_default_base( $s['embed_provider'], 'embed' ), __( '検索AIの接続先。通常は空欄でOK（選んだサービスの既定URLが自動で使われます）。独自サーバーを使う時だけ入力します。空欄のまま保存すれば、今後サービス側の既定URLが変わっても自動で追従します。', 'kashiwazaki-seo-concierge' ) );
+				$this->field_text( 'embed_api_base', __( '検索AI：接続先URL', 'kashiwazaki-seo-concierge' ), (string) $s['embed_api_base'], ( 'custom' === $s['embed_provider'] ) ? '' : Ks_Concierge_Settings::provider_default_base( $s['embed_provider'], 'embed' ), __( '検索AIの接続先。OpenAI なら空欄でOK（既定URLが自動で使われ、今後サービス側の既定URLが変わっても追従します）。カスタム (OpenAI互換) では必須です。https:// から始まるURLを入力してください。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_password( 'embed_api_key', __( '検索AI：APIキー', 'kashiwazaki-seo-concierge' ), Ks_Concierge_Settings::has_stored_key( 'embed' ), __( '検索AIサービスのAPIキー。各自のアカウントで取得して貼り付けます。キーは上で選んだサービスごとに保存されるので、サービスを切り替えたら、そのサービスのキーを一度入力してください。安全のため保存後は表示されません（入力した時だけ更新されます）。', 'kashiwazaki-seo-concierge' ) );
-				$this->field_text( 'embeddings_model', __( '検索AI：モデル名', 'kashiwazaki-seo-concierge' ), $s['embeddings_model'], '', __( '使う埋め込みモデルの名前。OpenAIなら text-embedding-3-small（安価・推奨）または text-embedding-3-large（高精度）。', 'kashiwazaki-seo-concierge' ) );
+				$this->field_model( 'embeddings_model', __( '検索AI：モデル名', 'kashiwazaki-seo-concierge' ), $s['embeddings_model'], 'embed', __( '使う埋め込みモデルの名前。「モデル一覧を取得」を押すと、選んだサービスの埋め込みモデルだけを取り寄せて選べます。OpenAIなら text-embedding-3-small（安価・推奨）または text-embedding-3-large（高精度）。モデルを変えたら下の「次元数」も合わせてください（-small は 1536、-large は 3072）。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_number( 'embeddings_dims', __( '検索AI：次元数', 'kashiwazaki-seo-concierge' ), $s['embeddings_dims'], __( '検索データの精細さ（ベクトルの次元数）。OpenAIの3系のみ変更可。通常は既定のままでOKです。', 'kashiwazaki-seo-concierge' ) );
 
 				echo '<tr><td colspan="2"><hr><strong>' . esc_html__( '② 回答AI（見つけたページから回答文を作る）', 'kashiwazaki-seo-concierge' ) . '</strong></td></tr>';
 				$this->field_select( 'chat_provider', __( '回答AI：使うサービス', 'kashiwazaki-seo-concierge' ), $s['chat_provider'], $chat_provider_opts, __( '回答文を作る回答AIに使うサービス。OpenAI・GLM・Ollama Cloud などから選べます。', 'kashiwazaki-seo-concierge' ) );
-				$this->field_text( 'chat_api_base', __( '回答AI：接続先URL', 'kashiwazaki-seo-concierge' ), (string) $s['chat_api_base'], Ks_Concierge_Settings::provider_default_base( $s['chat_provider'], 'chat' ), __( '回答AIの接続先。通常は空欄でOK（既定URLが自動）。独自サーバーを使う時だけ入力します。空欄のまま保存すれば、今後サービス側の既定URLが変わっても自動で追従します。', 'kashiwazaki-seo-concierge' ) );
+				$this->field_text( 'chat_api_base', __( '回答AI：接続先URL', 'kashiwazaki-seo-concierge' ), (string) $s['chat_api_base'], ( 'custom' === $s['chat_provider'] ) ? '' : Ks_Concierge_Settings::provider_default_base( $s['chat_provider'], 'chat' ), __( '回答AIの接続先。OpenAI・GLM・Ollama Cloud なら空欄でOK（既定URLが自動で使われ、今後変わっても追従します）。カスタム (OpenAI互換) では必須です。ローカルの Ollama は http://localhost:11434/v1 のように入力します。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_password( 'chat_api_key', __( '回答AI：APIキー', 'kashiwazaki-seo-concierge' ), Ks_Concierge_Settings::has_stored_key( 'chat' ), __( '回答AIサービスのAPIキー。ローカルOllama以外は必須です。キーは上で選んだサービスごとに保存されるので、サービスを切り替えたら、そのサービスのキーを一度入力してください。保存後は表示されません（入力した時だけ更新）。', 'kashiwazaki-seo-concierge' ) );
-				$this->field_text( 'chat_model', __( '回答AI：モデル名', 'kashiwazaki-seo-concierge' ), $s['chat_model'], '', __( '使うモデルの名前。OpenAIなら gpt-4o-mini（最安・高速・推奨）。GLMは glm-4.6 など。Ollama Cloud は提供モデルの入れ替えが多いため、ollama.com の一覧で現在使えるモデル名を確認して入力してください。', 'kashiwazaki-seo-concierge' ) );
+				$this->field_model( 'chat_model', __( '回答AI：モデル名', 'kashiwazaki-seo-concierge' ), $s['chat_model'], 'chat', __( '使うモデルの名前。「モデル一覧を取得」を押すと、保存済みのサービス・APIキーで現在使えるモデルを取り寄せて選べます（OpenAI・GLM・Ollama Cloud 共通）。一覧にない名前を直接入力することもできます。OpenAIなら gpt-4o-mini（安価・高速）が無難です。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_select( 'chat_structured_mode', __( '回答の出力形式（上級者向け）', 'kashiwazaki-seo-concierge' ), $s['chat_structured_mode'], array(
 					'auto'        => __( '自動（おすすめ）', 'kashiwazaki-seo-concierge' ),
 					'json_schema' => 'json_schema (strict)',
@@ -1162,6 +1221,73 @@ class Ks_Concierge_Admin {
 	}
 
 	/**
+	 * AJAX: the live model catalogue for a role, for the settings picker.
+	 *
+	 * @return void
+	 */
+	public function ajax_models() {
+		check_ajax_referer( 'ks_concierge_models', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Forbidden', 'kashiwazaki-seo-concierge' ) ), 403 );
+		}
+		$role     = ( isset( $_POST['role'] ) && 'embed' === sanitize_key( wp_unslash( $_POST['role'] ) ) ) ? 'embed' : 'chat';
+		$refresh  = ! empty( $_POST['refresh'] );
+		$raw_base = isset( $_POST['api_base'] ) ? trim( (string) wp_unslash( $_POST['api_base'] ) ) : '';
+		$api_base = Ks_Concierge_Settings::sanitize_base_input( $raw_base ); // Same normalisation as on save (https for a bare host).
+		// esc_url_raw() turns a scheme-less "host:port/path" into an empty string.
+		// Refuse that outright: otherwise list_models() would take the blank for
+		// "no base typed", fall back to the saved or default host, and the notice
+		// that explains the fallback could never fire.
+		if ( '' !== $raw_base && '' === $api_base ) {
+			wp_send_json_error(
+				array(
+					'code'    => 'ks_concierge_bad_base',
+					'message' => __( '接続先URLの形式が正しくありません。http:// または https:// で始まるURLを指定してください。', 'kashiwazaki-seo-concierge' ),
+				)
+			);
+		}
+		$override = array(
+			'provider' => isset( $_POST['provider'] ) ? sanitize_key( wp_unslash( $_POST['provider'] ) ) : '',
+			'api_base' => $api_base,
+			// A key typed but not yet saved; used only for this request, never stored or echoed.
+			'api_key'  => isset( $_POST['api_key'] ) ? sanitize_text_field( wp_unslash( $_POST['api_key'] ) ) : '',
+		);
+		$result = Ks_Concierge_OpenAI::list_models( $role, $refresh, $override );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error(
+				array(
+					'code'    => $result->get_error_code(),
+					'message' => $result->get_error_message(),
+				)
+			);
+		}
+		wp_send_json_success( $result );
+	}
+
+	/**
+	 * Render a model-name row: a text input (any name can still be typed) plus a
+	 * button that fetches the provider's current catalogue into a select. The
+	 * script sends the provider, base URL and key currently on the form, so the
+	 * list reflects a provider that is being set up but not saved yet.
+	 *
+	 * @param string $name  Field name.
+	 * @param string $label Label.
+	 * @param string $value Current value.
+	 * @param string $role  embed|chat.
+	 * @param string $help  Plain-language tooltip text.
+	 * @return void
+	 */
+	protected function field_model( $name, $label, $value, $role, $help = '' ) {
+		echo '<tr><th><label for="ks_' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label>' . $this->help_icon( $help ) . '</th><td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo '<div class="ks-model-field" data-ks-model-role="' . esc_attr( $role ) . '">';
+		echo '<input type="text" id="ks_' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" class="regular-text" value="' . esc_attr( $value ) . '" />';
+		echo '<button type="button" class="button ks-model-fetch">' . esc_html__( 'モデル一覧を取得', 'kashiwazaki-seo-concierge' ) . '</button>';
+		echo '<select class="ks-model-select" aria-label="' . esc_attr__( 'モデル一覧', 'kashiwazaki-seo-concierge' ) . '" hidden><option value="">' . esc_html__( '一覧から選ぶ…', 'kashiwazaki-seo-concierge' ) . '</option></select>';
+		echo '<span class="ks-model-status description" aria-live="polite"></span>';
+		echo '</div></td></tr>';
+	}
+
+	/**
 	 * AJAX handler for the sandbox.
 	 *
 	 * @return void
@@ -1209,9 +1335,9 @@ class Ks_Concierge_Admin {
 	protected function field_text( $name, $label, $value, $placeholder = '', $help = '' ) {
 		echo '<tr><th><label for="ks_' . esc_attr( $name ) . '">' . esc_html( $label ) . '</label>' . $this->help_icon( $help ) . '</th><td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		echo '<input type="text" id="ks_' . esc_attr( $name ) . '" name="' . esc_attr( $name ) . '" class="regular-text" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $placeholder ) . '" />';
-		if ( '' !== $placeholder ) {
-			echo '<p class="description">' . sprintf( /* translators: %s: default URL used when the field is left empty. */ esc_html__( '空欄のときの既定値: %s', 'kashiwazaki-seo-concierge' ), '<code>' . esc_html( $placeholder ) . '</code>' ) . '</p>';
-		}
+		// Rendered even without a default (hidden) so the provider dropdown's
+		// change handler can show, hide or rewrite it without a reload.
+		echo '<p class="description ks-default-hint" data-ks-default-for="' . esc_attr( $name ) . '"' . ( '' === $placeholder ? ' hidden' : '' ) . '>' . sprintf( /* translators: %s: default URL used when the field is left empty. */ esc_html__( '空欄のときの既定値: %s', 'kashiwazaki-seo-concierge' ), '<code>' . esc_html( $placeholder ) . '</code>' ) . '</p>';
 		echo '</td></tr>';
 	}
 

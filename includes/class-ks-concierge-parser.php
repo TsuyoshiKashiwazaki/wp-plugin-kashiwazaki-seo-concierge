@@ -16,6 +16,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Ks_Concierge_Parser {
 
 	/**
+	 * Longest summary kept for a page, in characters. Applies to the excerpt
+	 * built from a page body and to a description read from llms.txt alike,
+	 * because both end up as the embedding input.
+	 */
+	const SUMMARY_MAX_CHARS = 300;
+
+	/**
+	 * Clip a summary to SUMMARY_MAX_CHARS characters (multibyte-safe).
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	protected function clip( $text ) {
+		$text = (string) $text;
+		if ( function_exists( 'mb_substr' ) ) {
+			return mb_substr( $text, 0, self::SUMMARY_MAX_CHARS );
+		}
+		return substr( $text, 0, self::SUMMARY_MAX_CHARS );
+	}
+
+	/**
 	 * Whether the last parse_sitemap() call could not fetch every part (e.g. a
 	 * child sitemap in an index failed). Used to suppress reconciliation so a
 	 * partial fetch does not deactivate pages from the missing part.
@@ -50,6 +71,14 @@ class Ks_Concierge_Parser {
 				$child = $this->fetch_xml( $loc );
 				if ( null === $child ) {
 					// A child sitemap failed to load; the collection is partial.
+					$this->sitemap_incomplete = true;
+					continue;
+				}
+				if ( isset( $child->sitemap ) ) {
+					// A nested index (an index inside an index) is outside the
+					// protocol and is not descended into. Its URLs are unknown, so
+					// the collection is partial: flagging it keeps reconcile_removed()
+					// from treating those pages as deleted.
 					$this->sitemap_incomplete = true;
 					continue;
 				}
@@ -88,7 +117,9 @@ class Ks_Concierge_Parser {
 
 	/**
 	 * Parse an llms.txt file (Markdown subset: H1 title, H2 sections, links with
-	 * optional descriptions).
+	 * optional descriptions). Entries without a description come back with an
+	 * empty summary so the indexer fetches the page itself; descriptions are
+	 * clipped to SUMMARY_MAX_CHARS.
 	 *
 	 * @param string $url llms.txt URL.
 	 * @return array<int,array{url:string,title:string,summary:string}>
@@ -110,11 +141,18 @@ class Ks_Concierge_Parser {
 				$section = trim( $m[1] );
 				continue;
 			}
-			// Markdown link list item: - [Title](URL): description
-			if ( preg_match( '/\[([^\]]+)\]\(([^)]+)\)\s*:?\s*(.*)$/', $line, $m ) ) {
+			// Markdown link list item: - [Title](URL): description. The spec shows
+			// a colon before the notes, but files in the wild also use a dash, so
+			// any of : - – — is skipped as the separator.
+			if ( preg_match( '/\[([^\]]+)\]\(([^)]+)\)\s*(?:[:\-\x{2013}\x{2014}]\s*)?(.*)$/u', $line, $m ) ) {
 				$title = trim( $m[1] );
-				$loc   = esc_url_raw( trim( $m[2] ) );
-				$desc  = trim( $m[3] );
+				// A relative link ("/price/") is resolved against the llms.txt URL the
+				// administrator configured, then goes through the same safety gate
+				// as an absolute one. Before this, such lines were dropped silently.
+				$loc   = esc_url_raw( WP_Http::make_absolute_url( trim( $m[2] ), $url ) );
+				// Same length cap as the page-body excerpt: the description goes
+				// straight into the embedding input, which has a token limit.
+				$desc  = $this->clip( trim( $m[3] ) );
 				// The file is fetched from a URL the administrator configured, but
 				// its contents are not under this site's control. Every listed URL
 				// is later probed by the reachability check, so an entry pointing
@@ -123,10 +161,12 @@ class Ks_Concierge_Parser {
 				if ( '' === $loc || ! $this->is_safe_url( $loc ) ) {
 					continue;
 				}
-				$summary = $desc;
-				if ( '' !== $section ) {
-					$summary = '' === $desc ? $section : $section . ' — ' . $desc;
-				}
+				// The section heading only qualifies a real description. It is not
+				// a substitute for one: an entry without a description is left with
+				// an empty summary so the indexer fetches the page's own meta
+				// (discovery treats "title and summary present" as "content
+				// supplied by llms.txt" and skips that fetch).
+				$summary = ( '' !== $section && '' !== $desc ) ? $section . ' — ' . $desc : $desc;
 				$entries[] = array(
 					'url'     => $loc,
 					'title'   => $title,
@@ -151,7 +191,9 @@ class Ks_Concierge_Parser {
 			$url,
 			array(
 				'timeout'            => 15,
-				'redirection'        => 2,
+				// Same budget as the reachability probe: a page behind three hops
+				// (http→https→canonical) must not be indexed as broken.
+				'redirection'        => 5,
 				'reject_unsafe_urls' => true,
 				'user-agent'         => 'Kashiwazaki SEO Concierge/' . KS_CONCIERGE_VERSION,
 			)
@@ -197,7 +239,7 @@ class Ks_Concierge_Parser {
 		$text = preg_replace( '/\s+/u', ' ', $text );
 		$text = trim( (string) $text );
 		if ( function_exists( 'mb_substr' ) ) {
-			$text = mb_substr( $text, 0, 300 );
+			$text = mb_substr( $text, 0, self::SUMMARY_MAX_CHARS );
 		} else {
 			$text = substr( $text, 0, 300 );
 		}
@@ -218,7 +260,7 @@ class Ks_Concierge_Parser {
 			$url,
 			array(
 				'timeout'            => 15,
-				'redirection'        => 2,
+				'redirection'        => 5, // Same budget as fetch_page_meta() and the reachability probe.
 				'reject_unsafe_urls' => true,
 				'user-agent'         => 'Kashiwazaki SEO Concierge/' . KS_CONCIERGE_VERSION,
 			)

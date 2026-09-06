@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.2</span>
+            <span class="version">v1.0.3</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -41,9 +41,9 @@
             <thead><tr><th style="width:26%;">項目</th><th>意味</th></tr></thead>
             <tbody>
                 <tr><td>使うサービス</td><td>AIを提供する会社（プロバイダ）。OpenAI / GLM(Z.AI) / Ollama Cloud / カスタム。</td></tr>
-                <tr><td>接続先URL</td><td>サービスのAPIの住所。OpenAIなら自動で <code>https://api.openai.com/v1</code> が入ります。通常は変更不要。</td></tr>
+                <tr><td>接続先URL</td><td>サービスのAPIの住所。OpenAI・GLM・Ollama Cloud は空欄のままで各サービスの既定URL（OpenAIなら <code>https://api.openai.com/v1</code>）が使われます。カスタム（OpenAI互換）では必須です。<code>https://</code> から始まるURLを入力してください（スキームを省くと <code>https://</code> が補われます。<code>host:port</code> だけの入力や相対パスは保存できません）。</td></tr>
                 <tr><td>APIキー</td><td>各自がアカウントで発行した合鍵。暗号化して保存され、訪問者には出ません。</td></tr>
-                <tr><td>モデル名</td><td>使うAIの種類。検索AIは <code>text-embedding-3-small</code>、回答AIは <code>gpt-4o-mini</code> が標準。</td></tr>
+                <tr><td>モデル名</td><td>使うAIの種類。検索AIは <code>text-embedding-3-small</code>、回答AIは <code>gpt-4o-mini</code> が標準。「モデル一覧を取得」ボタンを押すと、選んでいるサービスで現在使えるモデルを取り寄せて選べます（保存前でも、画面に入力した接続先URLとAPIキーで取得できます）。検索AIで既知の埋め込みモデルを選ぶと「次元数」も自動で合います。一覧にない名前を直接入力することもできます。</td></tr>
                 <tr><td>次元数</td><td>検索AI（埋め込み）の数値の長さ。<code>text-embedding-3-small</code> なら <code>1536</code>。通常は既定のままでOK。</td></tr>
             </tbody>
         </table>
@@ -56,7 +56,7 @@
                 <tr><td><strong>OpenAI</strong></td><td>○ 使える</td><td>○ 使える</td><td>両方OK。迷ったらこれ。</td></tr>
                 <tr><td>GLM（Z.AI）</td><td>✗ 使えない</td><td>○ 使える</td><td>回答専用。検索には別途OpenAI等が必要。</td></tr>
                 <tr><td>Ollama Cloud</td><td>✗ 使えない</td><td>○ 使える</td><td>回答専用。検索には別途OpenAI等が必要。</td></tr>
-                <tr><td>カスタム</td><td>対応による</td><td>対応による</td><td>OpenAI互換APIの独自エンドポイント向け（上級者）。</td></tr>
+                <tr><td>カスタム</td><td>対応による</td><td>対応による</td><td>OpenAI互換APIの独自エンドポイント向け（上級者）。接続先URLとAPIキーの入力が必須です。</td></tr>
             </tbody>
         </table>
         <div class="callout callout-tip">
@@ -115,7 +115,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.2</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.3</p>
         </footer>
     </main>
 

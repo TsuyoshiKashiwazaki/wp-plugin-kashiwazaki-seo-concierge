@@ -192,17 +192,73 @@ class Ks_Concierge_Settings {
 	/**
 	 * Resolve the effective API base URL for a role.
 	 *
+	 * An empty stored base means "the provider's own host" — except for a custom
+	 * endpoint, which has no host of its own. Returning the OpenAI default there
+	 * would send the custom endpoint's key, the site content and every visitor
+	 * question to a vendor the administrator never chose, so an empty custom
+	 * base resolves to '' and callers refuse to send (see custom_base_missing()).
+	 *
 	 * @param string $role embed|chat.
-	 * @return string
+	 * @return string Base URL without trailing slash, or '' for a custom endpoint whose URL was never saved (a legacy slash-only value also ends up as '').
 	 */
 	public static function get_api_base( $role ) {
 		$provider = self::get_provider( $role );
 		$base     = (string) self::get( ( 'embed' === $role ) ? 'embed_api_base' : 'chat_api_base', '' );
 		$base     = trim( $base );
 		if ( '' === $base ) {
+			if ( 'custom' === $provider ) {
+				return '';
+			}
 			$base = self::provider_default_base( $provider, $role );
 		}
 		return untrailingslashit( $base );
+	}
+
+	/**
+	 * Whether a role is set to a custom endpoint whose base URL was never saved.
+	 *
+	 * Installs configured before the save-time check existed can be in this
+	 * state; the request path refuses to send and the settings screen shows a
+	 * notice until a URL is entered.
+	 *
+	 * @param string $role embed|chat.
+	 * @return bool
+	 */
+	public static function custom_base_missing( $role ) {
+		if ( 'custom' !== self::get_provider( $role ) ) {
+			return false;
+		}
+		return '' === trim( (string) self::get( ( 'embed' === $role ) ? 'embed_api_base' : 'chat_api_base', '' ) );
+	}
+
+	/**
+	 * Normalise a base URL typed by the administrator (settings save and picker).
+	 *
+	 * A bare host ("relay.example.com/v1") gets https:// here, not from
+	 * esc_url_raw(): its https-first completion only exists from WordPress 6.9,
+	 * while this plugin supports 6.0, and older cores would prepend http:// and
+	 * send the API key in clear text. A scheme-less "host:port/path" is refused
+	 * outright ('' — the caller asks for http:// or https://) whatever the host
+	 * looks like, since the plugin cannot know whether that port speaks TLS.
+	 * Relative values ('/v1', '#x', '?q') and anything that already carries a
+	 * scheme are left to esc_url_raw(), so the callers' scheme/host check can
+	 * reject what is not an absolute http(s) URL.
+	 *
+	 * @param string $raw Form value.
+	 * @return string Sanitised URL, or '' when the value is unusable.
+	 */
+	public static function sanitize_base_input( $raw ) {
+		$raw = trim( (string) $raw );
+		if ( '' === $raw ) {
+			return '';
+		}
+		if ( preg_match( '#^(?:[a-z0-9.\-]+|\[[0-9a-f:.]+\]):\d+(?:/|$)#i', $raw ) ) {
+			return '';
+		}
+		if ( ! preg_match( '#^[a-z][a-z0-9+.\-]*:#i', $raw ) && ! in_array( $raw[0], array( '/', '#', '?' ), true ) ) {
+			$raw = 'https://' . $raw;
+		}
+		return esc_url_raw( $raw, array( 'https', 'http' ) );
 	}
 
 	/**
@@ -345,7 +401,22 @@ class Ks_Concierge_Settings {
 	 * @return string Empty string when no key is configured.
 	 */
 	public static function get_api_key( $role = 'chat' ) {
-		$provider   = self::get_provider( $role );
+		return self::get_api_key_for( $role, self::get_provider( $role ) );
+	}
+
+	/**
+	 * Resolve the API key for a role against an explicit provider.
+	 *
+	 * Same four-step order as documented above, so callers that need a key for a
+	 * provider other than the saved one (the settings screen's model picker) get
+	 * exactly the key the plugin itself would use once that provider is saved.
+	 *
+	 * @param string $role     embed|chat.
+	 * @param string $provider openai|zai|ollama|custom.
+	 * @return string Plain key, or '' when none applies.
+	 */
+	public static function get_api_key_for( $role, $provider ) {
+		$role       = ( 'embed' === $role ) ? 'embed' : 'chat';
 		$role_const = ( 'embed' === $role ) ? 'KS_CONCIERGE_EMBED_API_KEY' : 'KS_CONCIERGE_CHAT_API_KEY';
 
 		// 1. Role-specific constant (applies to this role for any provider).
@@ -356,9 +427,8 @@ class Ks_Concierge_Settings {
 		if ( 'openai' === $provider && defined( 'KS_CONCIERGE_API_KEY' ) && '' !== (string) constant( 'KS_CONCIERGE_API_KEY' ) ) {
 			return (string) constant( 'KS_CONCIERGE_API_KEY' );
 		}
-		// 3. The key saved for this role's current provider. Keys of other
-		// providers are never used here: sending one to a different endpoint only
-		// produces a 401 that is invisible outside the server logs.
+		// 3. The key saved for this provider. Keys of other providers are never
+		// used: sending one to a different endpoint only produces a 401.
 		$cipher = self::provider_cipher( $role, $provider );
 		if ( '' !== $cipher ) {
 			$plain = self::decrypt( $cipher );
@@ -367,6 +437,42 @@ class Ks_Concierge_Settings {
 			}
 		}
 		// 4. Shared legacy cipher — openai only.
+		if ( 'openai' === $provider ) {
+			$shared = (string) self::get( 'api_key_cipher', '' );
+			if ( '' !== $shared ) {
+				$plain = self::decrypt( $shared );
+				return ( false === $plain ) ? '' : $plain;
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * The key that belongs to one provider only, ignoring the role-wide constant.
+	 *
+	 * Steps 2-4 of get_api_key_for(): the shared OpenAI constant and cipher
+	 * (openai only) and the cipher saved for the provider itself. The role-wide
+	 * wp-config constant is deliberately left out because it is not tied to a
+	 * provider — it was configured for whichever provider is saved — so a caller
+	 * that talks to a provider other than the saved one (the settings screen's
+	 * model picker) never sends it to a different vendor.
+	 *
+	 * @param string $role     embed|chat.
+	 * @param string $provider openai|zai|ollama|custom.
+	 * @return string Plain key, or '' when none is stored for that provider.
+	 */
+	public static function get_stored_provider_key( $role, $provider ) {
+		$role = ( 'embed' === $role ) ? 'embed' : 'chat';
+		if ( 'openai' === $provider && defined( 'KS_CONCIERGE_API_KEY' ) && '' !== (string) constant( 'KS_CONCIERGE_API_KEY' ) ) {
+			return (string) constant( 'KS_CONCIERGE_API_KEY' );
+		}
+		$cipher = self::provider_cipher( $role, $provider );
+		if ( '' !== $cipher ) {
+			$plain = self::decrypt( $cipher );
+			if ( false !== $plain && '' !== $plain ) {
+				return $plain;
+			}
+		}
 		if ( 'openai' === $provider ) {
 			$shared = (string) self::get( 'api_key_cipher', '' );
 			if ( '' !== $shared ) {

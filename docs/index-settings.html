@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.2</span>
+            <span class="version">v1.0.3</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -41,7 +41,7 @@
             <thead><tr><th style="width:26%;">材料</th><th>説明</th></tr></thead>
             <tbody>
                 <tr><td>サイトマップ</td><td>サイト内ページの一覧（通常 <code>/wp-sitemap.xml</code>）。ここに載っているページが索引の対象になります。</td></tr>
-                <tr><td>llms.txt（任意）</td><td>AI向けにサイトの要点をまとめたテキスト。あれば索引の補助に使われます。無くても動作します。</td></tr>
+                <tr><td>llms.txt（任意）</td><td>AI向けにサイトの要点をまとめたテキスト。あれば索引の補助に使われます。無くても動作します。各行の説明文（<code>[タイトル](URL): 説明</code> または <code>- 説明</code>）は300文字まで要約として使われ、説明文のない行はページ本文から要約を取得します。相対URL（<code>/price/</code> など）は llms.txt の場所を基準に補完されます。</td></tr>
             </tbody>
         </table>
         <div class="callout callout-note">
@@ -109,7 +109,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.2</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.3</p>
         </footer>
     </main>
 

@@ -60,6 +60,16 @@
 					// previous provider is cleared, since it does not apply here.
 					baseField.placeholder = d.base;
 					baseField.value = '';
+					// The "default when empty" hint under the field must follow too:
+					// a custom endpoint has no default, so the hint is hidden there.
+					var hint = document.querySelector( '[data-ks-default-for="' + role + '_api_base"]' );
+					if ( hint ) {
+						var code = hint.querySelector( 'code' );
+						if ( code ) {
+							code.textContent = d.base;
+						}
+						hint.hidden = ( '' === d.base );
+					}
 				}
 				if ( modelField ) {
 					// Assigned even when blank: a provider with no suggested model
@@ -68,6 +78,125 @@
 					modelField.value = d.model;
 				}
 			} );
+		} );
+	} )();
+
+	// AI tab: fetch the provider's current model catalogue on demand and offer
+	// it as a select that fills the (still editable) model-name box. The
+	// provider, base URL and key currently on the form are sent, so a provider
+	// that is not saved yet can be set up without a round trip.
+	( function () {
+		var dimsByModel = {
+			'text-embedding-3-small': 1536,
+			'text-embedding-3-large': 3072,
+			'text-embedding-ada-002': 1536
+		};
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-ks-model-role]' ), function ( wrap ) {
+			var role   = wrap.getAttribute( 'data-ks-model-role' );
+			var input  = wrap.querySelector( 'input[type="text"]' );
+			var btn    = wrap.querySelector( '.ks-model-fetch' );
+			var sel    = wrap.querySelector( '.ks-model-select' );
+			var status = wrap.querySelector( '.ks-model-status' );
+			if ( ! input || ! btn || ! sel || ! status ) {
+				return;
+			}
+			var provSel   = document.getElementById( 'ks_' + role + '_provider' );
+			var idleLabel = btn.textContent; // Rendered by PHP, so already translated.
+			function hostOf( url ) {
+				try {
+					return new URL( url ).host;
+				} catch ( e ) {
+					return url;
+				}
+			}
+			// state: '' (plain), 'warn' (fetched, but with a caveat), 'error' (failed).
+			function setStatus( text, state ) {
+				status.textContent = text;
+				status.classList.toggle( 'ks-error', 'error' === state );
+				status.classList.toggle( 'ks-warn', 'warn' === state );
+			}
+			function clearList() {
+				while ( sel.options.length > 1 ) {
+					sel.remove( 1 );
+				}
+				sel.hidden = true;
+				btn.textContent = idleLabel; // The label tracks whether a list is on screen.
+			}
+			function load( refresh ) {
+				var baseEl  = document.getElementById( 'ks_' + role + '_api_base' );
+				var keyEl   = document.getElementById( 'ks_' + role + '_api_key' );
+				btn.disabled = true;
+				setStatus( '取得中…', '' );
+				var fd = new FormData();
+				fd.append( 'action', 'ks_concierge_models' );
+				fd.append( 'nonce', cfg.modelsNonce || '' );
+				fd.append( 'role', role );
+				if ( provSel ) { fd.append( 'provider', provSel.value ); }
+				if ( baseEl )  { fd.append( 'api_base', baseEl.value ); }
+				// Blank unless a new key was just typed; the server then uses the key
+				// saved earlier for that provider, and only with that provider's base.
+				if ( keyEl && keyEl.value ) { fd.append( 'api_key', keyEl.value ); }
+				if ( refresh ) {
+					fd.append( 'refresh', '1' );
+				}
+				fetch( cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd } )
+					.then( function ( r ) { return r.json(); } )
+					.then( function ( j ) {
+						btn.disabled = false;
+						if ( ! j || ! j.success ) {
+							clearList();
+							setStatus( ( j && j.data && j.data.message ) ? j.data.message : '取得に失敗しました。', 'error' );
+							return;
+						}
+						var ids = ( j.data && j.data.models ) ? j.data.models : [];
+						clearList();
+						ids.forEach( function ( id ) {
+							var o = document.createElement( 'option' );
+							o.value = id;
+							o.textContent = id;
+							if ( id === input.value ) {
+								o.selected = true;
+							}
+							sel.appendChild( o );
+						} );
+						if ( ! ids.length ) {
+							setStatus( '使えるモデルが見つかりませんでした。', 'error' );
+							return;
+						}
+						sel.hidden = false;
+						btn.textContent = cfg.refetchLabel || idleLabel;
+						var where = j.data.provider ? j.data.provider + ( j.data.base ? ' (' + hostOf( j.data.base ) + ')' : '' ) + ': ' : '';
+						setStatus( where + ids.length + ' 件' + ( j.data.cached ? '（1時間以内の取得結果）' : '' ) + ( j.data.notice ? ' ' + j.data.notice : '' ), j.data.notice ? 'warn' : '' );
+					} )
+					.catch( function () {
+						btn.disabled = false;
+						clearList();
+						setStatus( '通信に失敗しました。', 'error' );
+					} );
+			}
+			btn.addEventListener( 'click', function () {
+				load( ! sel.hidden );
+			} );
+			sel.addEventListener( 'change', function () {
+				if ( ! sel.value ) {
+					return;
+				}
+				input.value = sel.value;
+				// Keep the embedding dimensions in step with a known OpenAI model so a
+				// picked model cannot silently disagree with the stored vector size.
+				if ( 'embed' === role && dimsByModel[ sel.value ] ) {
+					var dimsEl = document.getElementById( 'ks_embeddings_dims' );
+					if ( dimsEl ) {
+						dimsEl.value = dimsByModel[ sel.value ];
+					}
+				}
+			} );
+			if ( provSel ) {
+				provSel.addEventListener( 'change', function () {
+					clearList();
+					setStatus( 'サービスを変えました。「' + idleLabel + '」を押すと、このサービスのモデルを取り寄せます。', '' );
+				} );
+			}
 		} );
 	} )();
 
