@@ -40,6 +40,7 @@ function ks_concierge_uninstall_site() {
 		$wpdb->prefix . 'ks_concierge_logs',
 		$wpdb->prefix . 'ks_concierge_cache',
 		$wpdb->prefix . 'ks_concierge_usage',
+		$wpdb->prefix . 'ks_concierge_counters',
 	);
 	foreach ( $ks_concierge_tables as $ks_concierge_table ) {
 		$wpdb->query( "DROP TABLE IF EXISTS {$ks_concierge_table}" );

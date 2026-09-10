@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.3</span>
+            <span class="version">v1.0.4</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -86,6 +86,14 @@
             <p>除外ルールは<strong>ハードコードではなく、いつでも変更・解除できます</strong>。ルールを消して再構築すれば、また案内対象に戻ります。除外しても、すでに作った検索用データは保持されるため、解除しても再びすぐ検索対象になります。</p>
         </div>
 
+        <h2>記事以外のURLが取り込まれたとき</h2>
+        <p>取り込み元（サイトマップや llms.txt）に、記事ではなく<strong>画像・PDFなどのファイルのURL</strong>が含まれていることがあります。WordPress の「添付ファイルのページ」は URL に拡張子が付かないため、一見すると記事と見分けがつきません。</p>
+        <p>本プラグインは取得した中身の種類を見て<strong>ページでないものは検索用データを作らず、自動的に対象から外します</strong>（削除はしません）。そのとき「AI・モデル」タブに「このURLはページではなくファイル（画像やPDFなど）でした」と表示され、対象のURLが分かります。</p>
+        <ul>
+            <li>放置しても費用はかかりません。約1週間おきに再確認するだけです。</li>
+            <li>根本的に無くしたい場合は、<strong>取り込み元（サイトマップ／llms.txt）の生成設定で添付ファイルのページを出力しない</strong>ようにするか、上記の除外ルールで除外してください。</li>
+        </ul>
+
         <h2>リンク到達性チェック（壊れたリンクを案内しない）</h2>
         <p>索引したページが実際に開けるかを定期的に確認し、<strong>見つからない（404）・エラー（403・500・タイムアウト等）のページを回答候補から自動で外します</strong>。ページが復旧すれば、自動で案内対象に戻ります。一時的なサーバーの不調で正常なページを誤って外さないよう、<strong>404・410 は即時、その他のエラーは2回続けて失敗したとき</strong>に外す設計です。</p>
         <p>「インデックス」タブ上部の<strong>状態</strong>に、<code>検索対象</code>・<code>除外</code>・<code>リンク切れ</code>の件数と、リンク切れページの一覧（URL・種別／状態・確認日時）が表示されます。<strong>「リンクを今すぐチェック」</strong>ボタンを押すと、その場で全ページの到達性を確認できます（件数が多い場合は分割して進むため、完了まで数分かかることがあります）。</p>
@@ -109,7 +117,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.3</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.4</p>
         </footer>
     </main>
 

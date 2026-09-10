@@ -28,7 +28,12 @@ class Ks_Concierge_Deactivator {
 		// re-activated plugin resumes a queue built under the old configuration.
 		delete_option( Ks_Concierge_Cache::STATE_KEY );
 		delete_option( Ks_Concierge_Cache::PRIORITY_STATE_KEY );
-		delete_transient( Ks_Concierge_Cache::LOCK_KEY );
-		delete_transient( Ks_Concierge_Cache::LINKCHECK_LOCK );
+		// A pending restart request must not outlive the session it belonged to:
+		// left behind, it would discard the drain state on reactivation.
+		delete_option( Ks_Concierge_Cache::RESTART_KEY );
+		// The reindex lock is now a plain option (an atomic INSERT IGNORE claim),
+		// not a transient, so it has to be removed as one.
+		delete_option( Ks_Concierge_Cache::LOCK_KEY );
+		delete_option( Ks_Concierge_Cache::LINKCHECK_LOCK );
 	}
 }

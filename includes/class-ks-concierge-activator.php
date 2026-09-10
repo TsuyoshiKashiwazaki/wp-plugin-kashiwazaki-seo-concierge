@@ -36,6 +36,15 @@ class Ks_Concierge_Activator {
 	}
 
 	/**
+	 * Transient guarding schema repair attempts, and how long it holds.
+	 *
+	 * Without it, an install that cannot create its tables would run the whole
+	 * migration on every front-end request for as long as that lasts.
+	 */
+	const REPAIR_KEY      = 'ks_concierge_schema_repair';
+	const REPAIR_INTERVAL = 900;
+
+	/**
 	 * Run the schema migration when the stored DB version is behind.
 	 *
 	 * Hooked on plugins_loaded so it runs for every entry point (admin, REST and
@@ -46,7 +55,31 @@ class Ks_Concierge_Activator {
 	 * @return void
 	 */
 	public static function maybe_migrate() {
-		if ( self::db_version() === KS_CONCIERGE_DB_VERSION ) {
+		$current = ( self::db_version() === KS_CONCIERGE_DB_VERSION );
+
+		// The recorded version says which migration steps have run. It is not
+		// proof that the tables are there: a dbDelta that failed on one statement,
+		// a table dropped by a migration tool, a restore from a partial dump all
+		// leave the version current and a table missing, and nothing would ever
+		// repair it because every entry point returns here.
+		//
+		// Those are two different questions and they are answered separately. The
+		// version is still recorded once its steps have run, so a site that cannot
+		// create tables does not re-run the whole migration on every request; the
+		// missing schema is retried on its own timer instead. Repairing on every
+		// page view would mean a full dbDelta, a join over the embeddings table
+		// and a scan of every page, on every front-end request, for as long as the
+		// condition lasts.
+		if ( $current ) {
+			if ( self::tables_present() ) {
+				return;
+			}
+			if ( get_transient( self::REPAIR_KEY ) ) {
+				// A repair was attempted recently; do not try again this request.
+				return;
+			}
+			set_transient( self::REPAIR_KEY, 1, self::REPAIR_INTERVAL );
+			self::run_ddl();
 			return;
 		}
 		// Another request is migrating: wait (bounded) until the schema is current
@@ -68,6 +101,10 @@ class Ks_Concierge_Activator {
 			self::backfill_v2();
 			self::migrate_api_keys();
 			self::migrate_page_languages();
+			// Recorded unconditionally: it tracks which migration steps have run,
+			// and they have. Whether the tables actually exist is checked above on
+			// every request and repaired on its own timer, so a failed dbDelta is
+			// still retried without turning every page view into a migration.
 			update_option( 'ks_concierge_dbversion', KS_CONCIERGE_DB_VERSION, false );
 		} finally {
 			delete_transient( 'ks_concierge_migrating' );
@@ -148,6 +185,49 @@ class Ks_Concierge_Activator {
 			update_option( Ks_Concierge_Settings::OPTION_KEY, $stored, false );
 			Ks_Concierge_Settings::flush_cache();
 		}
+	}
+
+	/**
+	 * Whether every table this plugin owns exists.
+	 *
+	 * @return bool
+	 */
+	protected static function tables_present() {
+		global $wpdb;
+		// Columns the current version depends on. A dbDelta where the CREATE
+		// succeeded and one ALTER did not leaves every table present and the
+		// install broken, so existence alone is not the question being asked.
+		$required_columns = array(
+			'pages'    => array( 'embed_failures', 'embed_failed_at', 'meta_failures' ),
+			'counters' => array( 'counter_key', 'counter_value' ),
+		);
+		$expected = array( 'pages', 'embeddings', 'logs', 'cache', 'usage', 'counters' );
+		$prefix   = $wpdb->prefix . 'ks_concierge_';
+		$like     = $wpdb->esc_like( $prefix ) . '%';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$found = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $like ) );
+		$found = is_array( $found ) ? array_map( 'strtolower', $found ) : array();
+		foreach ( $expected as $suffix ) {
+			// Compared case-insensitively: with lower_case_table_names set, the
+			// server reports names folded to lower case, and a prefix containing
+			// capitals would never match — leaving the plugin convinced its tables
+			// are missing for ever.
+			if ( ! in_array( strtolower( $prefix . $suffix ), $found, true ) ) {
+				return false;
+			}
+		}
+		foreach ( $required_columns as $suffix => $columns ) {
+			$table = $prefix . $suffix;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			$have = $wpdb->get_col( "SHOW COLUMNS FROM {$table}" );
+			$have = is_array( $have ) ? array_map( 'strtolower', $have ) : array();
+			foreach ( $columns as $column ) {
+				if ( ! in_array( strtolower( $column ), $have, true ) ) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -240,6 +320,9 @@ class Ks_Concierge_Activator {
   http_status smallint(5) unsigned NULL,
   http_checked_at datetime NULL,
   consecutive_failures int(10) unsigned NOT NULL DEFAULT 0,
+  embed_failures int(10) unsigned NOT NULL DEFAULT 0,
+  embed_failed_at datetime NULL,
+  meta_failures int(10) unsigned NOT NULL DEFAULT 0,
   updated_at datetime NULL,
   PRIMARY KEY  (id),
   UNIQUE KEY url_hash (url_hash),
@@ -293,6 +376,20 @@ class Ks_Concierge_Activator {
   PRIMARY KEY  (id),
   UNIQUE KEY q_norm_hash (q_norm_hash),
   KEY expires_at (expires_at)
+) {$charset_collate};";
+
+		// Reservation counters for the call-count caps.
+		//
+		// Deliberately without an AUTO_INCREMENT column. The reservation reads its
+		// number back through mysqli_insert_id(), and on a table that has one, the
+		// row's generated id overwrites the value LAST_INSERT_ID(expr) set whenever
+		// the statement actually inserts — so the first call of each period would
+		// receive the table's next id instead of 1.
+		$sql[] = "CREATE TABLE {$prefix}counters (
+  counter_key varchar(64) NOT NULL,
+  counter_value bigint(20) unsigned NOT NULL DEFAULT 0,
+  updated_at datetime NULL,
+  PRIMARY KEY  (counter_key)
 ) {$charset_collate};";
 
 		$sql[] = "CREATE TABLE {$prefix}usage (

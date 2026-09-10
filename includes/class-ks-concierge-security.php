@@ -21,6 +21,14 @@ class Ks_Concierge_Security {
 	const RATE_CACHE_GROUP = 'ks_concierge_rl';
 
 	/**
+	 * How much larger the site-wide request ceiling is than the per-address one.
+	 *
+	 * Large enough that ordinary traffic never reaches it, small enough that a
+	 * distributed flood cannot spend the whole daily budget in minutes.
+	 */
+	const GLOBAL_RATE_MULTIPLIER = 30;
+
+	/**
 	 * Sanitize a visitor question.
 	 *
 	 * @param string $question Raw input.
@@ -28,8 +36,14 @@ class Ks_Concierge_Security {
 	 */
 	public static function sanitize_question( $question ) {
 		$question = wp_strip_all_tags( (string) $question );
+		// Drop invalid UTF-8 here rather than downstream. wp_json_encode() strips
+		// it when the request is built, so a question made only of malformed bytes
+		// would pass the "not empty" check at the entry point and still reach the
+		// provider as an empty string — recording a failure the operator cannot
+		// explain, on a channel a visitor should not be able to write to at all.
+		$question = (string) wp_check_invalid_utf8( $question, true );
 		$question = preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $question );
-		$question = trim( $question );
+		$question = trim( (string) $question );
 		$max      = (int) Ks_Concierge_Settings::get( 'max_question_len', 500 );
 		if ( $max > 0 && function_exists( 'mb_substr' ) ) {
 			$question = mb_substr( $question, 0, $max );
@@ -91,10 +105,14 @@ class Ks_Concierge_Security {
 		return false;
 	}
 
+
 	/**
-	 * Verify that the request originates from the same site, when an Origin or
-	 * Referer header is present. A missing header is allowed (rate limiting is
-	 * the primary control) to avoid blocking privacy-extension or proxy users.
+	 * Verify that the request originates from the same site.
+	 *
+	 * When an Origin or Referer header is present it must match this site's host.
+	 * When neither is present the request must instead carry a valid REST nonce:
+	 * accepting a header-less request outright made the check optional, since
+	 * omitting both headers was enough to bypass it.
 	 *
 	 * @return bool
 	 */
@@ -106,14 +124,137 @@ class Ks_Concierge_Security {
 			$origin = esc_url_raw( wp_unslash( $_SERVER['HTTP_REFERER'] ) );
 		}
 		if ( '' === $origin ) {
-			return true;
+			// Neither header present, so refuse. User agents add Origin to every
+			// same-origin request that is not GET or HEAD, which covers every POST
+			// the widget makes, so this rejects no real visitor.
+			//
+			// A REST nonce is deliberately NOT accepted as a substitute here. The
+			// widget's nonce is generated for user ID 0 and printed on every public
+			// page, so anyone can read one and attach it to a header-less POST —
+			// accepting it would leave the bypass exactly as open as before while
+			// looking like a check.
+			//
+			// See https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Origin
+			// ("same-origin requests except for GET or HEAD requests").
+			return false;
 		}
-		$origin_host = wp_parse_url( $origin, PHP_URL_HOST );
-		$site_host   = wp_parse_url( home_url(), PHP_URL_HOST );
-		if ( empty( $origin_host ) || empty( $site_host ) ) {
-			return true;
+		// An origin is the triple (scheme, host, port), not the host alone:
+		// http://example.com, https://example.com and https://example.com:8443 are
+		// three different origins, and comparing only the host would accept a
+		// cross-origin caller as same-site.
+		$origin_id = self::origin_identity( $origin );
+		if ( '' === $origin_id ) {
+			// An unparseable Origin is not evidence of a same-site caller.
+			return false;
 		}
-		return strtolower( $origin_host ) === strtolower( $site_host );
+		foreach ( self::allowed_origins() as $allowed ) {
+			if ( $origin_id === $allowed ) {
+				return true;
+			}
+		}
+		// Refused. Recorded so this is visible: a strict origin check that rejects
+		// every visitor looks identical, from the settings screen, to everything
+		// working — the widget simply never answers.
+		self::note_origin_refusal( $origin );
+		return false;
+	}
+
+	/**
+	 * Origins accepted as this site.
+	 *
+	 * Both schemes of the configured host are accepted, because a site behind a
+	 * TLS-terminating proxy commonly stores http:// in the home option while
+	 * browsers send https:// — and comparing only the stored value would reject
+	 * every visitor while the settings screen showed nothing wrong. Accepting the
+	 * other scheme of the same host costs nothing: the host is what identifies the
+	 * site, and an attacker who could answer on it would not need this bypass.
+	 *
+	 * Sites that serve more than one hostname can add theirs through the filter.
+	 *
+	 * @return string[]
+	 */
+	protected static function allowed_origins() {
+		$out = array();
+		foreach ( array( home_url(), site_url() ) as $url ) {
+			$parts = wp_parse_url( (string) $url );
+			if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
+				continue;
+			}
+			$host = strtolower( (string) $parts['host'] );
+			$port = isset( $parts['port'] ) ? (int) $parts['port'] : 0;
+			if ( $port > 0 ) {
+				$out[] = 'http://' . $host . ':' . $port;
+				$out[] = 'https://' . $host . ':' . $port;
+			} else {
+				$out[] = 'http://' . $host . ':80';
+				$out[] = 'https://' . $host . ':443';
+			}
+		}
+		/**
+		 * Additional origins accepted by the visitor endpoints.
+		 *
+		 * @param string[] $out Origins as "scheme://host:port".
+		 */
+		$extra = apply_filters( 'ks_concierge_allowed_origins', array() );
+		foreach ( (array) $extra as $one ) {
+			$id = self::origin_identity( (string) $one );
+			if ( '' !== $id ) {
+				$out[] = $id;
+			}
+		}
+		return array_values( array_unique( $out ) );
+	}
+
+	/**
+	 * Record that an origin was refused, so a misconfiguration is visible.
+	 *
+	 * Rate-limited to one write a minute: a refused origin is usually refused for
+	 * every request, and this is a diagnostic, not a log.
+	 *
+	 * @param string $origin The refused Origin/Referer value.
+	 * @return void
+	 */
+	protected static function note_origin_refusal( $origin ) {
+		if ( get_transient( 'ks_concierge_origin_refused_seen' ) ) {
+			return;
+		}
+		set_transient( 'ks_concierge_origin_refused_seen', 1, MINUTE_IN_SECONDS );
+		update_option(
+			'ks_concierge_origin_refused',
+			array(
+				'origin'   => (string) $origin,
+				'expected' => implode( ' / ', self::allowed_origins() ),
+				'time'     => time(),
+			),
+			false
+		);
+	}
+
+	/**
+	 * Reduce a URL to its origin, as "scheme://host:port".
+	 *
+	 * The port is normalised so that an explicit default (https://example.com:443)
+	 * compares equal to the implicit one.
+	 *
+	 * @param string $url URL.
+	 * @return string Empty string when the URL has no usable origin.
+	 */
+	protected static function origin_identity( $url ) {
+		$parts = wp_parse_url( (string) $url );
+		if ( ! is_array( $parts ) || empty( $parts['host'] ) || empty( $parts['scheme'] ) ) {
+			return '';
+		}
+		$scheme = strtolower( (string) $parts['scheme'] );
+		$host   = strtolower( (string) $parts['host'] );
+		$port   = isset( $parts['port'] ) ? (int) $parts['port'] : 0;
+		$defaults = array(
+			'http'  => 80,
+			'https' => 443,
+		);
+		if ( 0 === $port && isset( $defaults[ $scheme ] ) ) {
+			$port = $defaults[ $scheme ];
+		}
+		return $scheme . '://' . $host . ':' . $port;
 	}
 
 	/**
@@ -329,8 +470,57 @@ class Ks_Concierge_Security {
 		if ( $limit <= 0 || $window <= 0 ) {
 			return true;
 		}
-		$key = 'ks_concierge_rl_' . self::ip_hash();
+		// Sweep expired counters opportunistically, not only once a day. Without a
+		// persistent object cache each distinct address leaves two rows in the
+		// options table, so a flood from many addresses adds rows far faster than a
+		// daily sweep removes them — and every one of those rows is dead within a
+		// minute. Guarded by its own transient so the sweep itself runs at most
+		// once a minute however heavy the traffic is.
+		if ( ! get_transient( 'ks_concierge_rl_swept' ) ) {
+			set_transient( 'ks_concierge_rl_swept', 1, MINUTE_IN_SECONDS );
+			self::purge_expired_rate_limits();
+		}
+		// Order matters in both directions, and each ordering has its own failure.
+		//
+		// Counting the shared ceiling first lets one address exhaust it for
+		// everybody: check_counter() increments before it judges, so requests that
+		// the per-address limit would have refused still consume shared capacity,
+		// and a single caller at ten requests a second silences the widget for
+		// every real visitor.
+		//
+		// Counting per-address first means a flood from many addresses writes that
+		// address's counter rows before anything stops it — and without a
+		// persistent object cache each of those is two rows in the options table.
+		//
+		// So the per-address limit decides first, and only a request that stays
+		// within its own allowance goes on to consume the shared ceiling. The
+		// options-table growth that ordering allows is bounded by the retention
+		// sweep and is recoverable; a widget that answers nobody is not.
+		if ( ! self::check_counter( 'ks_concierge_rl_' . self::ip_hash(), $limit, $window ) ) {
+			return false;
+		}
+		// A per-address limit alone is only as good as the caller's willingness to
+		// use one address. The endpoint is anonymous and reaches a paid API, so a
+		// caller spread across many addresses would pass every individual check and
+		// still drain the budget. The multiplier is deliberately generous — this is
+		// a flood ceiling, not a capacity plan — and a site that needs more can
+		// raise it.
+		$global = (int) apply_filters( 'ks_concierge_global_rate_limit', $limit * self::GLOBAL_RATE_MULTIPLIER, $limit, $window );
+		if ( $global <= 0 ) {
+			return true;
+		}
+		return self::check_counter( 'ks_concierge_rl_all', $global, $window );
+	}
 
+	/**
+	 * Count one hit against a named window and report whether it is within limit.
+	 *
+	 * @param string $key    Counter key.
+	 * @param int    $limit  Maximum hits per window.
+	 * @param int    $window Window length in seconds.
+	 * @return bool
+	 */
+	protected static function check_counter( $key, $limit, $window ) {
 		// A persistent object cache offers an atomic increment; use it.
 		if ( wp_using_ext_object_cache() ) {
 			$count = wp_cache_incr( $key, 1, self::RATE_CACHE_GROUP );
@@ -364,20 +554,6 @@ class Ks_Concierge_Security {
 		return self::increment_option_counter( $key, $limit, $window );
 	}
 
-	/**
-	 * Atomically increment a windowed counter stored as a transient, returning
-	 * whether the caller is still within the limit.
-	 *
-	 * Writes the transient's own option rows directly: `INSERT ... ON DUPLICATE
-	 * KEY UPDATE` is one statement, so concurrent requests serialize inside MySQL
-	 * and each receives a distinct count. Only reached when no persistent object
-	 * cache is installed, which is exactly when transients are option rows.
-	 *
-	 * @param string $key    Transient key (without the _transient_ prefix).
-	 * @param int    $limit  Maximum allowed within the window.
-	 * @param int    $window Window length in seconds.
-	 * @return bool
-	 */
 	/**
 	 * Delete expired rate-limit rows written by the database counter.
 	 *
@@ -455,6 +631,20 @@ class Ks_Concierge_Security {
 		return $removed;
 	}
 
+	/**
+	 * Atomically increment a windowed counter stored as a transient, returning
+	 * whether the caller is still within the limit.
+	 *
+	 * Writes the transient's own option rows directly: `INSERT ... ON DUPLICATE
+	 * KEY UPDATE` is one statement, so concurrent requests serialize inside MySQL
+	 * and each receives a distinct count. Only reached when no persistent object
+	 * cache is installed, which is exactly when transients are option rows.
+	 *
+	 * @param string $key    Transient key (without the _transient_ prefix).
+	 * @param int    $limit  Maximum allowed within the window.
+	 * @param int    $window Window length in seconds.
+	 * @return bool
+	 */
 	protected static function increment_option_counter( $key, $limit, $window ) {
 		global $wpdb;
 		$value_option   = '_transient_' . $key;

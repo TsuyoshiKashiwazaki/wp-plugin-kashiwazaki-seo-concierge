@@ -143,7 +143,7 @@ class Ks_Concierge_Embeddings {
 		$blob  = self::pack_vector( $normalized );
 		$sig   = self::current_embed_sig();
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query(
+		$written = $wpdb->query(
 			$wpdb->prepare(
 				"INSERT INTO {$table} (page_id, vector, model, dims, embed_sig, content_hash, created_at)
 				 VALUES (%d, %s, %s, %d, %s, %s, %s)
@@ -157,6 +157,13 @@ class Ks_Concierge_Embeddings {
 				current_time( 'mysql', true )
 			)
 		);
+
+		if ( false === $written ) {
+			// The call was made and billed; only the write failed. Reporting
+			// success would reset this page's failure counter and leave no vector,
+			// so the next run pays for the identical request again.
+			return false;
+		}
 		// phpcs:enable
 		self::bump_matrix_ver();
 		return true;

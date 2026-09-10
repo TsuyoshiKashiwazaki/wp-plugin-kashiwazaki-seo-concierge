@@ -25,6 +25,12 @@ class Ks_Concierge_Privacy {
 		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
 		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_eraser' ) );
 		add_action( 'ks_concierge_prune_logs', array( $this, 'prune_logs' ) );
+		// The reservation counters are one row per day and per month and nothing
+		// else removes them; fold their cleanup into the existing daily sweep.
+		add_action( 'ks_concierge_prune_logs', array( 'Ks_Concierge_OpenAI', 'prune_counters' ) );
+		// The answer cache expires its rows but nothing deleted them, so the table
+		// grew for ever; fold it into the same daily sweep.
+		add_action( 'ks_concierge_prune_logs', array( 'Ks_Concierge_Cache', 'prune_answer_cache' ) );
 	}
 
 	/**

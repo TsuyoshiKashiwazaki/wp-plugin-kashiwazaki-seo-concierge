@@ -323,7 +323,11 @@ class Ks_Concierge_Admin {
 				}
 				break;
 			case 'index':
-				$values['reindex_interval']   = isset( $in['reindex_interval'] ) ? sanitize_key( $in['reindex_interval'] ) : 'daily';
+				// Restricted to recurrences WordPress actually knows: sanitize_key()
+				// alone lets any string through, and an unknown one makes
+				// wp_schedule_event() fail silently later.
+				$interval_in                  = isset( $in['reindex_interval'] ) ? sanitize_key( $in['reindex_interval'] ) : 'daily';
+				$values['reindex_interval']   = array_key_exists( $interval_in, wp_get_schedules() ) ? $interval_in : 'daily';
 				$values['exclude_rules']      = isset( $in['exclude_rules'] ) ? sanitize_textarea_field( $in['exclude_rules'] ) : '';
 				$values['priority_rules']     = isset( $in['priority_rules'] ) ? sanitize_textarea_field( $in['priority_rules'] ) : '';
 				$priority_rules_changed       = ( $values['priority_rules'] !== $current['priority_rules'] );
@@ -419,7 +423,16 @@ class Ks_Concierge_Admin {
 		// signature's index builds. Existing vectors stay until overwritten (no
 		// wipe); search already filters to the current signature.
 		if ( $old_sig !== $new_sig ) {
-			delete_option( Ks_Concierge_Cache::STATE_KEY );
+			// Requested rather than deleted, for the same reason as the rebuild
+			// button: a delete issued while a scheduled run holds the lock is
+			// overwritten when that run writes its own state back.
+			update_option( Ks_Concierge_Cache::RESTART_KEY, 1, false );
+			// The embedding configuration is the most common site-wide cause of
+			// parked pages (a model whose vector size does not match the configured
+			// dimensions parks every page in turn). Releasing them here is what
+			// makes the corrected setting take effect now rather than after the
+			// retry window.
+			( new Ks_Concierge_Cache() )->clear_embed_parking();
 			// Scheduled unconditionally. The recurring event for this hook is
 			// always registered, so gating on wp_next_scheduled() meant the
 			// rebuild was never queued and search stayed empty until the next
@@ -433,10 +446,47 @@ class Ks_Concierge_Admin {
 			);
 		}
 
-		// Reschedule cron if the interval changed.
+		// Reschedule cron if the interval changed. The old event is cleared only
+		// after the new one is in place: wp_schedule_event() returns false for a
+		// recurrence wp_get_schedules() does not know, and clearing first would
+		// leave the site with no reindex event at all while the screen still
+		// reported a successful save.
 		if ( $values['reindex_interval'] !== $current['reindex_interval'] ) {
 			wp_clear_scheduled_hook( Ks_Concierge_Cache::CRON_HOOK );
-			wp_schedule_event( time() + HOUR_IN_SECONDS, $values['reindex_interval'], Ks_Concierge_Cache::CRON_HOOK );
+			$scheduled = wp_schedule_event( time() + HOUR_IN_SECONDS, $values['reindex_interval'], Ks_Concierge_Cache::CRON_HOOK );
+			if ( false === $scheduled ) {
+				// Fall back to the previous interval, then to 'daily', so the site is
+				// never left without a reindex schedule.
+				$fallback = isset( $current['reindex_interval'] ) ? (string) $current['reindex_interval'] : 'daily';
+				if ( false === wp_schedule_event( time() + HOUR_IN_SECONDS, $fallback, Ks_Concierge_Cache::CRON_HOOK ) ) {
+					$fallback  = 'daily';
+					$scheduled = wp_schedule_event( time() + HOUR_IN_SECONDS, $fallback, Ks_Concierge_Cache::CRON_HOOK );
+				}
+				if ( false === $scheduled && false === wp_next_scheduled( Ks_Concierge_Cache::CRON_HOOK ) ) {
+					// Every candidate failed and the hook is genuinely unscheduled.
+					// Saying "we applied daily" here would be a false reassurance:
+					// indexing has actually stopped, so say so.
+					add_settings_error(
+						'ks_concierge',
+						'ks_concierge_cron_failed',
+						__( '自動更新の予約に失敗しました。インデックスが更新されなくなっています。WP-Cron が無効化されていないか確認し、インデックスタブの「今すぐ再構築」で手動更新してください。', 'kashiwazaki-seo-concierge' ),
+						'error'
+					);
+				} else {
+					$values['reindex_interval'] = $fallback;
+					Ks_Concierge_Settings::update( $values );
+					add_settings_error(
+						'ks_concierge',
+						'ks_concierge_bad_interval',
+						sprintf(
+							/* translators: %s: the interval actually applied. */
+							__( '選んだ更新間隔はこのサイトで使えないため、「%s」で設定しました。', 'kashiwazaki-seo-concierge' ),
+							$fallback
+						),
+						'warning'
+					);
+				}
+			}
 		}
 
 		// Exclusion rules changed: re-apply to already-indexed pages and refresh the
@@ -535,9 +585,58 @@ class Ks_Concierge_Admin {
 						esc_html( isset( $last['message'] ) ? $last['message'] : '' )
 					);
 					?>
-					<br><?php esc_html_e( 'APIキーが、選んでいるサービスのものになっているか確認してください。成功すると、この表示は自動で消えます。', 'kashiwazaki-seo-concierge' ); ?>
+					<br><?php echo esc_html( self::error_advice( isset( $last['code'] ) ? (string) $last['code'] : '' ) ); ?>
 				</p></div>
 			<?php endforeach; ?>
+			<?php
+			// A strict origin check that refuses everyone looks, from here, exactly
+			// like everything working: the widget simply never answers. Surface it.
+			$origin_refused = get_option( 'ks_concierge_origin_refused', array() );
+			if ( is_array( $origin_refused ) && ! empty( $origin_refused['origin'] ) && ( time() - (int) $origin_refused['time'] ) < DAY_IN_SECONDS ) :
+				?>
+				<div class="notice notice-warning is-dismissible"><p>
+					<?php
+					printf(
+						/* translators: 1: refused origin, 2: expected origins. */
+						esc_html__( 'ウィジェットからのリクエストを拒否しました（送信元 %1$s、想定 %2$s）。サイトアドレスの設定と実際の配信URLが食い違っている可能性があります。', 'kashiwazaki-seo-concierge' ),
+						esc_html( $origin_refused['origin'] ),
+						esc_html( isset( $origin_refused['expected'] ) ? $origin_refused['expected'] : '' )
+					);
+					?>
+				</p></div>
+				<?php
+			endif;
+
+			// The provider billed without reporting token counts, so the figures on
+			// the usage screen are this plugin's estimate rather than a measurement.
+			$unmetered = Ks_Concierge_OpenAI::last_error( 'unmetered' );
+			if ( $unmetered && ( time() - (int) $unmetered['time'] ) < DAY_IN_SECONDS ) :
+				?>
+				<div class="notice notice-warning is-dismissible"><p>
+					<?php esc_html_e( '接続先が使用トークン数を返さないため、利用量と料金は当プラグインの概算です。上限に達した場合は、実際の請求額と差がある可能性があります。', 'kashiwazaki-seo-concierge' ); ?>
+				</p></div>
+				<?php
+			endif;
+
+			// A page that cannot be embedded is not a provider failure: the key,
+			// the endpoint and the model are all fine, one specific URL has no
+			// usable text. Shown separately so its advice points at the page.
+			$page_err = Ks_Concierge_OpenAI::last_error( 'embed_page' );
+			if ( $page_err ) :
+				?>
+				<div class="notice notice-warning is-dismissible"><p>
+					<?php
+					printf(
+						/* translators: 1: local time, 2: page URL, 3: reason. */
+						esc_html__( '%1$s：%2$s を検索データに追加できませんでした。%3$s', 'kashiwazaki-seo-concierge' ),
+						esc_html( isset( $page_err['time'] ) ? wp_date( 'Y-m-d H:i', (int) $page_err['time'] ) : '' ),
+						esc_html( isset( $page_err['url'] ) ? $page_err['url'] : '' ),
+						esc_html( isset( $page_err['message'] ) ? $page_err['message'] : '' )
+					);
+					?>
+					<br><?php esc_html_e( 'このページは再試行の対象から一時的に外しました。インデックスタブの除外ルールで恒久的に除外できます。', 'kashiwazaki-seo-concierge' ); ?>
+				</p></div>
+			<?php endif; ?>
 			<?php if ( ! Ks_Concierge_OpenAI::has_key( 'embed' ) || ! Ks_Concierge_OpenAI::has_key( 'chat' ) ) : ?>
 				<div class="notice notice-warning"><p>
 					<?php
@@ -875,6 +974,19 @@ class Ks_Concierge_Admin {
 				$this->field_number( 'cost_limit_daily', __( '1日の上限金額（USD）', 'kashiwazaki-seo-concierge' ), $s['cost_limit_daily'], __( '1日にAIへ使う金額の上限（米ドル）。これを超えると自動で停止し、それ以上は課金されません。既定は$5。0にすると無制限（非推奨）。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_number( 'cost_limit_monthly', __( '1か月の上限金額（USD）', 'kashiwazaki-seo-concierge' ), $s['cost_limit_monthly'], __( '1か月にAIへ使う金額の上限（米ドル）。超えると自動停止。既定は$50。0で無制限（非推奨）。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_number( 'request_limit_daily', __( '1日の問い合わせ回数の上限', 'kashiwazaki-seo-concierge' ), $s['request_limit_daily'], __( '1日にAIへ送るリクエスト数の上限。訪問者の質問だけでなく、インデックス再構築の処理や、失敗したときの再試行も1回として数えます。無限ループなどの暴走を防ぐ保険です。既定は10000。0で無効。', 'kashiwazaki-seo-concierge' ) );
+				// The hourly share is derived, not configured, so it is shown here:
+				// it fires six times sooner than the daily cap and would otherwise
+				// look like the widget refusing for no reason.
+				$hourly_div = (int) apply_filters( 'ks_concierge_hourly_divisor', 6 );
+				$hourly_div = max( 1, $hourly_div );
+				echo '<tr><th>' . esc_html__( '1時間あたりの上限（自動計算）', 'kashiwazaki-seo-concierge' ) . '</th><td>'
+					. esc_html( sprintf(
+						/* translators: 1: hourly cap, 2: divisor. */
+						__( '%1$d 回（1日の上限の 1/%2$d）。短時間の集中アクセスで1日分を使い切らないための上限です。超えた場合は1時間以内に自動で回復します。', 'kashiwazaki-seo-concierge' ),
+						(int) ceil( max( 0, (int) $s['request_limit_daily'] ) / $hourly_div ),
+						$hourly_div
+					) )
+					. '</td></tr>';
 				$this->field_number( 'request_limit_monthly', __( '1か月の問い合わせ回数の上限', 'kashiwazaki-seo-concierge' ), $s['request_limit_monthly'], __( '1か月にAIへ送る回数の上限。既定は200000。0で無効。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_number( 'token_limit_daily', __( '1日のトークン上限（上級者）', 'kashiwazaki-seo-concierge' ), $s['token_limit_daily'], __( '金額で止められない場合の保険。1日のトークン数の上限です。月額定額のサービス（Ollama Cloud など）や料金を自動計算できないサービスでは金額上限が働かないため、「1日の問い合わせ回数の上限」とこの項目が歯止めになります。その場合は両方とも0（無効）にしないでください。OpenAI など従量課金のみを使う場合は0でも構いません。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_number( 'token_limit_monthly', __( '1か月のトークン上限（上級者）', 'kashiwazaki-seo-concierge' ), $s['token_limit_monthly'], __( '同上の1か月版。OpenAI等を使うなら0（無効）でOK。', 'kashiwazaki-seo-concierge' ) );
@@ -888,7 +1000,7 @@ class Ks_Concierge_Admin {
 					'mask'  => __( '伏字にして送信（完全ではありません）', 'kashiwazaki-seo-concierge' ),
 					'block' => __( '送信せず定型文で応答（機微な業種に推奨）', 'kashiwazaki-seo-concierge' ),
 				), __( '電話番号やメール等の個人情報が質問に含まれた場合の扱い。伏字＝マスクして送信、送信せず＝AIに送らず定型応答を返します。', 'kashiwazaki-seo-concierge' ) );
-				$this->field_number( 'log_retention_days', __( 'ログの保存日数', 'kashiwazaki-seo-concierge' ), $s['log_retention_days'], __( '質問ログを何日間保存するか。過ぎたものは自動で削除されます。', 'kashiwazaki-seo-concierge' ) );
+				$this->field_number( 'log_retention_days', __( 'ログの保存日数', 'kashiwazaki-seo-concierge' ), $s['log_retention_days'], __( '質問ログを何日間保存するか。過ぎたものは自動で削除されます。保存日数とは別に行数の上限もあり、超えた分は古いものから削除されます。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_checkbox( 'consent_required', __( '送信前に同意を求める', 'kashiwazaki-seo-concierge' ), $s['consent_required'], __( '質問をAIに送る前に、訪問者の同意を必須にします。プライバシーを重視するサイト向けです。', 'kashiwazaki-seo-concierge' ) );
 				echo '<tr><td colspan="2"><hr><strong>' . esc_html__( '🛡 スパム対策（IP・ブラウザの記録）', 'kashiwazaki-seo-concierge' ) . '</strong></td></tr>';
 				$this->field_checkbox( 'log_ip', __( '訪問者のIPアドレスとブラウザを履歴に記録する', 'kashiwazaki-seo-concierge' ), ! empty( $s['log_ip'] ), __( 'スパム特定用にIPとブラウザを記録します。保存日数で自動削除。IPは個人情報のためプライバシーポリシー記載を推奨。', 'kashiwazaki-seo-concierge' ) );
@@ -1163,13 +1275,6 @@ class Ks_Concierge_Admin {
 	}
 
 	/**
-	 * Shorten a URL for compact display in the history table: drop the scheme and
-	 * host, show a decoded path (so Japanese slugs are readable), truncated.
-	 *
-	 * @param string $url Full URL.
-	 * @return string
-	 */
-	/**
 	 * Shorten a string for display, with an ellipsis when it was cut.
 	 *
 	 * mb_strimwidth() is used when available but is not called directly: unlike
@@ -1193,6 +1298,13 @@ class Ks_Concierge_Admin {
 		return ( strlen( $text ) > $width ) ? substr( $text, 0, max( 1, $width - 1 ) ) . '…' : $text;
 	}
 
+	/**
+	 * Shorten a URL for compact display in the history table: drop the scheme and
+	 * host, show a decoded path (so Japanese slugs are readable), truncated.
+	 *
+	 * @param string $url Full URL.
+	 * @return string
+	 */
 	protected function short_url( $url ) {
 		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 		if ( '' === $path || '/' === $path ) {
@@ -1304,6 +1416,50 @@ class Ks_Concierge_Admin {
 		$query    = new Ks_Concierge_Query();
 		$response = $query->answer( Ks_Concierge_Security::mask_pii( $question ), 'sandbox' );
 		wp_send_json_success( $response );
+	}
+
+	/**
+	 * Operator-facing advice for a recorded failure code.
+	 *
+	 * The advice used to be a single fixed sentence telling the operator to check
+	 * the API key, printed for every failure regardless of cause. Following it for
+	 * a payload error means rotating a key that was never the problem, while the
+	 * real cause stays invisible, so each class of failure now gets the check that
+	 * actually applies to it.
+	 *
+	 * @param string $code Recorded error code.
+	 * @return string
+	 */
+	protected static function error_advice( $code ) {
+		switch ( $code ) {
+			case 'ks_concierge_no_key':
+			case 'ks_concierge_http_401':
+			case 'ks_concierge_http_403':
+				return __( 'APIキーが、選んでいるサービスのものになっているか確認してください。成功すると、この表示は自動で消えます。', 'kashiwazaki-seo-concierge' );
+			case 'ks_concierge_hourly_limit':
+				return __( '短時間にアクセスが集中したため、一時的に呼び出しを止めています。1時間以内に自動で回復します。設定を変える必要はありません。', 'kashiwazaki-seo-concierge' );
+			case 'ks_concierge_cost_limit':
+				return __( '利用上限に達したため、これ以上の呼び出しを止めています。上限タブの金額・トークン・回数の設定を確認してください（翌日にリセットされます）。', 'kashiwazaki-seo-concierge' );
+			case 'ks_concierge_counter_unavailable':
+				return __( 'プラグインのデータベーステーブルが見つからないか、書き込めません。管理画面を開き直すと自動で作り直しを試みます。それでも直らない場合はデータベースの権限（CREATE / INSERT）を確認してください。上限設定の問題ではありません。', 'kashiwazaki-seo-concierge' );
+			case 'ks_concierge_bad_base':
+				return __( '接続先URLが設定されていないか、形式が正しくありません。AI設定タブの接続先URLを確認してください。', 'kashiwazaki-seo-concierge' );
+			case 'ks_concierge_embed_input_empty':
+			case 'ks_concierge_encode_failed':
+				return __( '送信する文章を組み立てられませんでした。インデックスタブで、記事以外のURL（画像など）が一覧に混ざっていないか確認してください。APIキーの問題ではありません。', 'kashiwazaki-seo-concierge' );
+			case 'ks_concierge_http_400':
+			case 'ks_concierge_http_404':
+			case 'ks_concierge_http_422':
+				return __( '送信内容がサービス側に受け付けられませんでした。モデル名・次元数・接続先URLの組み合わせを確認してください。APIキーの問題ではありません。', 'kashiwazaki-seo-concierge' );
+			case 'ks_concierge_http_429':
+				return __( '短時間に呼び出しすぎたため、サービス側で制限されています。しばらく待つと自動的に回復します。', 'kashiwazaki-seo-concierge' );
+			case 'ks_concierge_embed_empty':
+			case 'ks_concierge_parse':
+			case 'ks_concierge_refusal':
+				return __( 'サービスからの応答を解釈できませんでした。モデル名が正しいか、そのモデルがこの用途に対応しているかを確認してください。', 'kashiwazaki-seo-concierge' );
+			default:
+				return __( '接続先URL・モデル名・APIキーの組み合わせを確認してください。成功すると、この表示は自動で消えます。', 'kashiwazaki-seo-concierge' );
+		}
 	}
 
 	/**

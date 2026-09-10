@@ -23,6 +23,48 @@ class Ks_Concierge_Parser {
 	const SUMMARY_MAX_CHARS = 300;
 
 	/**
+	 * Upper bound for any single external fetch, in bytes.
+	 *
+	 * wp_remote_retrieve_body() materialises the whole response in PHP memory, so
+	 * one oversized entry in a source list (an uploaded video, a large PDF) would
+	 * otherwise exhaust the worker mid-crawl and abort the whole drain session.
+	 */
+	const MAX_FETCH_BYTES = 2097152;
+
+	/**
+	 * Response content types accepted as parseable HTML.
+	 *
+	 * A source list can point at an attachment permalink that redirects to the
+	 * media file itself: the fetch then succeeds with 200 and a JPEG body, which
+	 * carries no title and no description and yields an empty embedding input.
+	 */
+	const HTML_CONTENT_TYPES = array( 'text/html', 'application/xhtml+xml' );
+
+	/**
+	 * Set when the last fetch came back at exactly the size cap.
+	 *
+	 * The HTTP transport truncates silently at limit_response_size, and a
+	 * line-oriented source (llms.txt) then parses cleanly from the surviving
+	 * prefix — so the caller would treat a partial list as the complete one and
+	 * conclude that every URL past the cut had been removed from the site.
+	 *
+	 * @var bool
+	 */
+	public $fetch_truncated = false;
+
+	/**
+	 * Set when the last fetch_page_meta() call refused a non-HTML response.
+	 *
+	 * Distinct from a fetch failure: the URL is reachable, it simply is not a
+	 * page. The caller must not treat it as a broken link (that would delete the
+	 * page's stored vector) and the operator needs to be told which of the two
+	 * happened, because the remedy differs.
+	 *
+	 * @var bool
+	 */
+	public $last_meta_not_html = false;
+
+	/**
 	 * Clip a summary to SUMMARY_MAX_CHARS characters (multibyte-safe).
 	 *
 	 * @param string $text Text.
@@ -55,6 +97,7 @@ class Ks_Concierge_Parser {
 	 */
 	public function parse_sitemap( $url ) {
 		$this->sitemap_incomplete = false;
+		$this->fetch_truncated    = false;
 		$entries                  = array();
 		$xml                      = $this->fetch_xml( $url );
 		if ( null === $xml ) {
@@ -125,7 +168,8 @@ class Ks_Concierge_Parser {
 	 * @return array<int,array{url:string,title:string,summary:string}>
 	 */
 	public function parse_llms_txt( $url ) {
-		$body = $this->fetch_body( $url );
+		$this->fetch_truncated = false;
+		$body                  = $this->fetch_body( $url );
 		if ( '' === $body ) {
 			return array();
 		}
@@ -184,6 +228,7 @@ class Ks_Concierge_Parser {
 	 * @return array{title:string,summary:string}|null Null on fetch failure.
 	 */
 	public function fetch_page_meta( $url ) {
+		$this->last_meta_not_html = false;
 		if ( ! $this->is_safe_url( $url ) ) {
 			return null;
 		}
@@ -195,6 +240,7 @@ class Ks_Concierge_Parser {
 				// (http→https→canonical) must not be indexed as broken.
 				'redirection'        => 5,
 				'reject_unsafe_urls' => true,
+				'limit_response_size' => self::MAX_FETCH_BYTES,
 				'user-agent'         => 'Kashiwazaki SEO Concierge/' . KS_CONCIERGE_VERSION,
 			)
 		);
@@ -205,7 +251,15 @@ class Ks_Concierge_Parser {
 		if ( $code < 200 || $code >= 300 ) {
 			return null;
 		}
-		$html = wp_remote_retrieve_body( $response );
+		// Only parse what is actually a page. A source list may hold an attachment
+		// permalink that redirects to the media file, and the fetch then succeeds
+		// with a binary body: parsed as HTML it produces no title and no summary,
+		// and the caller would hand that empty string to the embedding API.
+		if ( ! self::is_html_response( $response ) ) {
+			$this->last_meta_not_html = true;
+			return null;
+		}
+		$html = self::to_utf8( wp_remote_retrieve_body( $response ) );
 		if ( '' === $html ) {
 			return null;
 		}
@@ -233,11 +287,27 @@ class Ks_Concierge_Parser {
 	 * @return string
 	 */
 	protected function extract_text_excerpt( $html ) {
-		$html = preg_replace( '/<script\b[^>]*>.*?<\/script>/is', ' ', $html );
-		$html = preg_replace( '/<style\b[^>]*>.*?<\/style>/is', ' ', $html );
-		$text = wp_strip_all_tags( $html );
-		$text = preg_replace( '/\s+/u', ' ', $text );
-		$text = trim( (string) $text );
+		// Every preg_* below can return null/false rather than a string: /s with a
+		// lazy quantifier exceeds pcre.backtrack_limit on a long body, and /u fails
+		// outright on bytes that are not valid UTF-8. Casting such a result to
+		// string silently produces '' — which is exactly the empty embedding input
+		// this method must never emit. Bail out instead, so the caller can tell the
+		// difference between "no text" and "extraction failed".
+		$stripped = preg_replace( '/<script\b[^>]*>.*?<\/script>/is', ' ', $html );
+		if ( null === $stripped ) {
+			return '';
+		}
+		$stripped = preg_replace( '/<style\b[^>]*>.*?<\/style>/is', ' ', $stripped );
+		if ( null === $stripped ) {
+			return '';
+		}
+		$text = wp_strip_all_tags( $stripped );
+		$collapsed = preg_replace( '/\s+/u', ' ', $text );
+		if ( null === $collapsed ) {
+			// Not valid UTF-8 even after normalisation: treat as unusable.
+			return '';
+		}
+		$text = trim( $collapsed );
 		if ( function_exists( 'mb_substr' ) ) {
 			$text = mb_substr( $text, 0, self::SUMMARY_MAX_CHARS );
 		} else {
@@ -262,6 +332,7 @@ class Ks_Concierge_Parser {
 				'timeout'            => 15,
 				'redirection'        => 5, // Same budget as fetch_page_meta() and the reachability probe.
 				'reject_unsafe_urls' => true,
+				'limit_response_size' => self::MAX_FETCH_BYTES,
 				'user-agent'         => 'Kashiwazaki SEO Concierge/' . KS_CONCIERGE_VERSION,
 			)
 		);
@@ -272,7 +343,17 @@ class Ks_Concierge_Parser {
 		if ( $code < 200 || $code >= 300 ) {
 			return '';
 		}
-		return (string) wp_remote_retrieve_body( $response );
+		$raw = (string) wp_remote_retrieve_body( $response );
+		// A body sitting exactly on the cap was almost certainly cut short. Record
+		// it so the caller can refuse to treat a partial source as authoritative.
+		if ( strlen( $raw ) >= self::MAX_FETCH_BYTES ) {
+			$this->fetch_truncated = true;
+		}
+		// Normalised here rather than at each call site: parse_llms_txt() matches
+		// with /u, and simplexml_load_string() rejects a declared-UTF-8 document
+		// that carries invalid bytes. A source served as Shift_JIS would otherwise
+		// parse to zero entries with no error anywhere.
+		return self::to_utf8( $raw );
 	}
 
 	/**
@@ -291,6 +372,63 @@ class Ks_Concierge_Parser {
 		libxml_clear_errors();
 		libxml_use_internal_errors( $previous );
 		return ( false === $xml ) ? null : $xml;
+	}
+
+	/**
+	 * Whether a fetched response declares a content type this parser can read.
+	 *
+	 * A missing Content-Type is accepted: some hosts omit it for real pages, and
+	 * the downstream extraction already refuses unusable bodies.
+	 *
+	 * @param array|WP_Error $response wp_remote_* response.
+	 * @return bool
+	 */
+	protected static function is_html_response( $response ) {
+		$ctype = (string) wp_remote_retrieve_header( $response, 'content-type' );
+		if ( '' === $ctype ) {
+			return true;
+		}
+		// A response can carry the header twice (proxies, some CDNs); the transport
+		// joins repeats with a comma, so compare only the first value. Parameters
+		// ("text/html; charset=UTF-8") are stripped as well.
+		$first = (string) strtok( $ctype, ',' );
+		$mime  = strtolower( trim( (string) strtok( $first, ';' ) ) );
+		return in_array( $mime, self::HTML_CONTENT_TYPES, true );
+	}
+
+	/**
+	 * Best-effort conversion of a fetched body to valid UTF-8.
+	 *
+	 * Legacy Japanese encodings (Shift_JIS, EUC-JP) are still common, and every
+	 * /u regex in this class fails on them, so a perfectly ordinary page would
+	 * otherwise yield an empty excerpt. Returns '' when the bytes cannot be made
+	 * valid, which the callers treat as "no usable text".
+	 *
+	 * @param string $body Raw response body.
+	 * @return string
+	 */
+	protected static function to_utf8( $body ) {
+		$body = (string) $body;
+		if ( '' === $body ) {
+			return '';
+		}
+		if ( function_exists( 'mb_check_encoding' ) && mb_check_encoding( $body, 'UTF-8' ) ) {
+			return $body;
+		}
+		if ( function_exists( 'mb_convert_encoding' ) ) {
+			$from = function_exists( 'mb_detect_encoding' )
+				? mb_detect_encoding( $body, array( 'UTF-8', 'SJIS-win', 'eucJP-win', 'ISO-8859-1' ), true )
+				: false;
+			if ( false !== $from ) {
+				$converted = mb_convert_encoding( $body, 'UTF-8', $from );
+				if ( is_string( $converted ) && '' !== $converted ) {
+					return $converted;
+				}
+			}
+		}
+		// No mbstring (or undetectable): drop the invalid sequences so the /u
+		// regexes downstream operate on a valid, if lossy, string.
+		return (string) wp_check_invalid_utf8( $body, true );
 	}
 
 	/**

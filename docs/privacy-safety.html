@@ -11,7 +11,7 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.3</span>
+            <span class="version">v1.0.4</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
@@ -52,12 +52,25 @@
             <thead><tr><th style="width:34%;">項目</th><th>説明</th></tr></thead>
             <tbody>
                 <tr><td>1日／1か月のリクエスト回数上限</td><td>質問できる回数の上限。いたずらや自動化による大量アクセスを抑えます。</td></tr>
+                <tr><td>1時間あたりの上限（自動計算）</td><td>設定項目ではなく、1日の上限から自動で決まります（1日の上限の6分の1）。1日ぶんの枠を短時間で使い切ってしまうのを防ぐための歯止めで、現在値はこのタブに表示されます。</td></tr>
                 <tr><td>レート制限（秒あたりの回数）</td><td>同じ訪問者が短時間に連続で質問するのを制限します（例: 60秒に20回まで）。</td></tr>
+                <tr><td>サイト全体の連投上限（自動計算）</td><td>設定項目ではなく、レート制限から自動で決まります（1訪問者あたりの上限の30倍）。多数のIPに分散した大量アクセスへの歯止めです。通常の利用で当たることはありません。</td></tr>
             </tbody>
         </table>
+        <div class="callout callout-note">
+            <p>上限の判定は「1訪問者ごと → サイト全体」の順に行います。1人が大量に送っても、その分はその人の枠で止まるため、他の訪問者が巻き添えで使えなくなることはありません。</p>
+        </div>
+
         <div class="callout callout-tip">
             <p>はじめは控えめな上限（例: 1日 $5、1か月 $50）から始め、運用しながら「<a href="analytics.html">分析</a>」で実際の利用状況を見て調整するのがおすすめです。</p>
         </div>
+
+        <h2>他サイトからの呼び出しをブロック</h2>
+        <p>チャットの送信先は<strong>同じサイトからの呼び出しだけを受け付けます</strong>。他サイトに勝手に埋め込まれてAI費用を消費されるのを防ぐためで、設定は不要です（通常のブラウザ表示は自動的に条件を満たします）。</p>
+        <ul>
+            <li>拒否が発生すると、このタブに「どこからの呼び出しが拒否されたか」が表示されます。</li>
+            <li>別ドメインに正規に埋め込みたい場合は <code>ks_concierge_allowed_origins</code> フィルターで許可ドメインを追加します。</li>
+        </ul>
 
         <h2>プライバシー設定</h2>
         <table>
@@ -103,7 +116,7 @@
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.3</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.4</p>
         </footer>
     </main>
 

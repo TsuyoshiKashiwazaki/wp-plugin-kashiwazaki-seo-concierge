@@ -110,6 +110,41 @@ class Ks_Concierge_Analytics {
 		}
 		global $wpdb;
 		$table = $wpdb->prefix . 'ks_concierge_logs';
+
+		// Every accepted question writes a row, including cache hits and the canned
+		// answers returned once a cap is reached — so none of the spend, token,
+		// request or hourly caps bound this table at all. Its only limits were the
+		// rate limit and the retention sweep, which together still allow tens of
+		// millions of rows: enough to fill the disk and stop MySQL, which stops the
+		// whole site, and to time out the analytics screen long before that. The
+		// endpoint is anonymous and Origin is forgeable by anything that is not a
+		// browser, so this is reachable, and recovery is a manual TRUNCATE.
+		//
+		// A ceiling is therefore enforced here. Analytics is a convenience; the
+		// site staying up is not.
+		$max_rows = (int) apply_filters( 'ks_concierge_max_log_rows', 200000 );
+		if ( $max_rows > 0 ) {
+			// Held in a transient, not wp_cache_set(). Without a persistent object
+			// cache — which this plugin cannot assume, and which the site it was
+			// written for does not have — wp_cache_* is a per-request PHP array
+			// that ignores the expiry entirely, so the value would never survive to
+			// the next request and the COUNT(*) this guard exists to avoid would
+			// run on every logged question.
+			$count = get_transient( 'ks_concierge_log_rows' );
+			if ( false === $count ) {
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$count = (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+				set_transient( 'ks_concierge_log_rows', $count, 5 * MINUTE_IN_SECONDS );
+			}
+			if ( (int) $count >= $max_rows ) {
+				// Make room by dropping the oldest rows rather than refusing to log:
+				// the recent history is what the analytics screen is for, and a
+				// silent stop would look like the widget no longer being used.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$wpdb->query( $wpdb->prepare( "DELETE FROM {$table} ORDER BY id ASC LIMIT %d", max( 1000, (int) ( $max_rows / 10 ) ) ) );
+				delete_transient( 'ks_concierge_log_rows' );
+			}
+		}
 		// A logged-in user who can manage the site is the administrator testing or
 		// playing with the bot, not a real visitor — flag those rows so analytics
 		// can keep them in a separate bucket.
@@ -136,6 +171,11 @@ class Ks_Concierge_Analytics {
 				'user_agent'   => ( null !== $ua && '' !== $ua ) ? $ua : null,
 			)
 		);
+
+		$cached = get_transient( 'ks_concierge_log_rows' );
+		if ( false !== $cached ) {
+			set_transient( 'ks_concierge_log_rows', (int) $cached + 1, 5 * MINUTE_IN_SECONDS );
+		}
 	}
 
 	/**

@@ -27,6 +27,50 @@ class Ks_Concierge_OpenAI {
 	const ERROR_OPTION = 'ks_concierge_last_error';
 
 	/**
+	 * The spend reservation held for the request currently in flight.
+	 *
+	 * `nano` accumulates across retries: each attempt reserves its own worst case,
+	 * so a call that is retried holds two reservations and both have to come back.
+	 * The period keys are those the reservation was taken in, so a request that
+	 * straddles a UTC boundary settles against the counters it actually charged.
+	 *
+	 * @var array{day:string,month:string,nano:int}|null
+	 */
+	protected static $pending_cost = null;
+
+	/**
+	 * Counter-key prefixes for the call-count reservations.
+	 */
+	const COUNTER_DAY   = 'req:day:';
+	const COUNTER_MONTH = 'req:month:';
+
+	/**
+	 * Counter-key prefixes for the spend reservations, in nano-dollars.
+	 *
+	 * Separate from the usage table: that table records what a call actually cost
+	 * once the response came back, which is too late to decide whether to send.
+	 */
+	const COST_DAY   = 'cost:day:';
+	const COST_MONTH = 'cost:month:';
+
+	/**
+	 * Counter-key prefix for the hourly share of the daily allowance.
+	 */
+	const COUNTER_HOUR = 'req:hour:';
+
+	/**
+	 * How many hours the daily allowance is spread over.
+	 *
+	 * The endpoint answers anonymous visitors, so a scripted caller can reach it —
+	 * Origin is a CSRF control, not authentication, and no header proves a human.
+	 * What can be bounded is the damage: without this, such a caller drains the
+	 * whole day's allowance in minutes and the widget then refuses every real
+	 * visitor until midnight UTC. Spreading the allowance means the worst case is
+	 * a degraded hour rather than a dead day, and the site recovers on its own.
+	 */
+	const HOURLY_DIVISOR = 6;
+
+	/**
 	 * Approximate per-1K-token pricing in USD (input/output) for estimation.
 	 *
 	 * @var array<string,array{in:float,out:float}>
@@ -139,17 +183,21 @@ class Ks_Concierge_OpenAI {
 			);
 		}
 
-		// Unknown model on a known paid provider: conservative non-zero estimate
-		// so the USD breaker still engages.
+		// Unknown model on a known paid provider. The figures below were the most
+		// expensive entries in the table above, which makes them the price of the
+		// dearest model known at the time — not a ceiling. A model released since
+		// then can cost more, and then the estimate is under the real price and
+		// the USD cap is passed with real money. Padded so an unknown model is
+		// assumed dearer than anything currently listed.
 		$is_embed = ( false !== strpos( $model, 'embedding' ) );
 		return $is_embed
 			? array(
-				'in'  => 0.00013,
+				'in'  => 0.00052,
 				'out' => 0.0,
 			)
 			: array(
-				'in'  => 0.0025,
-				'out' => 0.0100,
+				'in'  => 0.0100,
+				'out' => 0.0400,
 			);
 	}
 
@@ -260,10 +308,14 @@ class Ks_Concierge_OpenAI {
 		if ( $daily <= 0 && $monthly <= 0 ) {
 			return false;
 		}
-		if ( $daily > 0 && self::usage_cost( gmdate( 'Y-m-d' ) ) >= $daily ) {
+		// Read the reservation counters, not the usage table: reservations exist
+		// before the send (and include calls still in flight), which is what a
+		// pre-send check has to account for. The usage table is the record of what
+		// completed, and is written too late to gate anything.
+		if ( $daily > 0 && self::reserved_cost( self::COST_DAY . gmdate( 'Y-m-d' ) ) >= $daily ) {
 			return true;
 		}
-		if ( $monthly > 0 && self::usage_cost_month( gmdate( 'Y-m' ) ) >= $monthly ) {
+		if ( $monthly > 0 && self::reserved_cost( self::COST_MONTH . gmdate( 'Y-m' ) ) >= $monthly ) {
 			return true;
 		}
 		return false;
@@ -300,6 +352,43 @@ class Ks_Concierge_OpenAI {
 		if ( empty( $inputs ) ) {
 			return array( 'vectors' => array() );
 		}
+		// Validate the ELEMENTS, not just the array. Every provider rejects an
+		// empty string ("input cannot be an empty string"), and the caller is
+		// billed for the attempt before the refusal is known, so a single
+		// unusable page would otherwise burn one request per reindex run for as
+		// long as it stays listed. Invalid UTF-8 is stripped here too: wp_json_encode()
+		// below would drop those bytes anyway, which can turn a non-empty string
+		// into an empty one after the caller has already checked it.
+		$count_in = count( $inputs );
+		$inputs   = array_values(
+			array_filter(
+				array_map(
+					static function ( $text ) {
+						return trim( (string) wp_check_invalid_utf8( (string) $text, true ) );
+					},
+					$inputs
+				),
+				static function ( $text ) {
+					return '' !== $text;
+				}
+			)
+		);
+		if ( count( $inputs ) !== $count_in ) {
+			// Refuse the whole call rather than silently embedding a shorter list:
+			// callers map vectors back to their inputs positionally, so dropping an
+			// element would attach one page's vector to a different page.
+			//
+			// Deliberately NOT recorded as a provider failure. Nothing was sent, so
+			// the service is not at fault, and this branch is reachable from the
+			// public /ask endpoint: recording here would let any visitor raise the
+			// admin error notice at will and overwrite a real failure (an expired
+			// key, say) with a message that points nowhere. The reindex caller
+			// records its own page-scoped notice instead.
+			return new WP_Error(
+				'ks_concierge_embed_input_empty',
+				__( '埋め込みに送る文章が空でした。', 'kashiwazaki-seo-concierge' )
+			);
+		}
 		$provider = Ks_Concierge_Settings::get_provider( 'embed' );
 		$model    = (string) Ks_Concierge_Settings::get( 'embeddings_model', 'text-embedding-3-small' );
 		$dims     = (int) Ks_Concierge_Settings::get( 'embeddings_dims', 1536 );
@@ -332,10 +421,11 @@ class Ks_Concierge_OpenAI {
 				}
 			}
 		}
-		$prompt = isset( $response['usage']['prompt_tokens'] )
+		$has_usage = isset( $response['usage']['prompt_tokens'] ) || isset( $response['usage']['total_tokens'] );
+		$prompt    = isset( $response['usage']['prompt_tokens'] )
 			? (int) $response['usage']['prompt_tokens']
 			: ( isset( $response['usage']['total_tokens'] ) ? (int) $response['usage']['total_tokens'] : 0 );
-		self::record_usage( 'embed', $model, $prompt, 0, true );
+		self::record_usage( 'embed', $model, $prompt, 0, $has_usage );
 		if ( count( $vectors ) < count( $inputs ) ) {
 			// A 2xx response that carries no usable vectors is still a failure for
 			// the caller. Without this the transport-level success would clear the
@@ -351,6 +441,46 @@ class Ks_Concierge_OpenAI {
 		}
 		self::clear_error( 'embed' );
 		return array( 'vectors' => $vectors );
+	}
+
+	/**
+	 * Add the output-token ceiling to a chat request body.
+	 *
+	 * Shared by every chat path. The cap was originally added to the structured
+	 * call only, which left the plain-text path — the one the public endpoint uses
+	 * for low-match and conversational replies — sending unbounded requests, so
+	 * the protection could be walked around by asking a question that took that
+	 * branch.
+	 *
+	 * Without a ceiling a single reply can run to whatever the model will produce,
+	 * which is billed by the token and makes the spend cap unpredictable. The
+	 * widget shows a short answer plus a candidate list, so the default sits well
+	 * above what a correct response needs; a site that wants longer answers can
+	 * raise it.
+	 *
+	 * The parameter name differs by service and cannot be sent as both. OpenAI's
+	 * current models reject max_tokens outright ("'max_tokens' is not supported
+	 * with this model. Use 'max_completion_tokens' instead"), while
+	 * OpenAI-compatible endpoints — Ollama among them — still only understand
+	 * max_tokens, and this plugin already avoids sending keys such an endpoint
+	 * would refuse (see the dimensions parameter in embed()).
+	 *
+	 * @param array  $body     Request body.
+	 * @param string $model    Model id.
+	 * @param string $provider Provider id.
+	 * @return array
+	 */
+	protected static function with_output_cap( array $body, $model, $provider ) {
+		$max_out = (int) apply_filters( 'ks_concierge_chat_max_output_tokens', 1500, $model, $provider );
+		if ( $max_out <= 0 ) {
+			return $body;
+		}
+		if ( 'openai' === $provider ) {
+			$body['max_completion_tokens'] = $max_out;
+		} else {
+			$body['max_tokens'] = $max_out;
+		}
+		return $body;
 	}
 
 	/**
@@ -374,6 +504,7 @@ class Ks_Concierge_OpenAI {
 			'model'    => $model,
 			'messages' => $messages,
 		);
+		$body = self::with_output_cap( $body, $model, $provider );
 		if ( 'json_schema' === $mode ) {
 			$body['response_format'] = array(
 				'type'        => 'json_schema',
@@ -394,9 +525,10 @@ class Ks_Concierge_OpenAI {
 		if ( is_wp_error( $response ) ) {
 			return $response;
 		}
+		$has_usage  = isset( $response['usage']['prompt_tokens'] ) || isset( $response['usage']['completion_tokens'] );
 		$prompt     = isset( $response['usage']['prompt_tokens'] ) ? (int) $response['usage']['prompt_tokens'] : 0;
 		$completion = isset( $response['usage']['completion_tokens'] ) ? (int) $response['usage']['completion_tokens'] : 0;
-		self::record_usage( 'chat', $model, $prompt, $completion, true );
+		self::record_usage( 'chat', $model, $prompt, $completion, $has_usage );
 
 		if ( ! empty( $response['choices'][0]['message']['refusal'] ) ) {
 			return self::fail( 'chat', new WP_Error( 'ks_concierge_refusal', __( 'The model declined to answer.', 'kashiwazaki-seo-concierge' ) ) );
@@ -424,20 +556,26 @@ class Ks_Concierge_OpenAI {
 	 */
 	public static function chat_text( array $messages ) {
 		$model    = (string) Ks_Concierge_Settings::get( 'chat_model', 'gpt-4o-mini' );
+		$provider = Ks_Concierge_Settings::get_provider( 'chat' );
 		$response = self::request(
 			'/chat/completions',
-			array(
-				'model'    => $model,
-				'messages' => $messages,
+			self::with_output_cap(
+				array(
+					'model'    => $model,
+					'messages' => $messages,
+				),
+				$model,
+				$provider
 			),
 			'chat'
 		);
 		if ( is_wp_error( $response ) ) {
 			return $response;
 		}
+		$has_usage  = isset( $response['usage']['prompt_tokens'] ) || isset( $response['usage']['completion_tokens'] );
 		$prompt     = isset( $response['usage']['prompt_tokens'] ) ? (int) $response['usage']['prompt_tokens'] : 0;
 		$completion = isset( $response['usage']['completion_tokens'] ) ? (int) $response['usage']['completion_tokens'] : 0;
-		self::record_usage( 'chat', $model, $prompt, $completion, true );
+		self::record_usage( 'chat', $model, $prompt, $completion, $has_usage );
 
 		if ( ! empty( $response['choices'][0]['message']['refusal'] ) ) {
 			return self::fail( 'chat', new WP_Error( 'ks_concierge_refusal', __( 'The model declined to answer.', 'kashiwazaki-seo-concierge' ) ) );
@@ -748,6 +886,59 @@ class Ks_Concierge_OpenAI {
 	}
 
 	/**
+	 * Record a page-level embedding failure for the settings screen.
+	 *
+	 * Distinct from a role failure: the provider is working, one specific page
+	 * cannot be embedded. Recording it through the same option keeps a single
+	 * place for the admin notice to read, while the dedicated code lets that
+	 * notice give page-specific advice instead of "check your API key".
+	 *
+	 * @param string $url    Page URL that failed.
+	 * @param string $reason Human-readable reason.
+	 * @return void
+	 */
+	public static function record_page_embed_failure( $url, $reason ) {
+		$all = get_option( self::ERROR_OPTION, array() );
+		if ( ! is_array( $all ) ) {
+			$all = array();
+		}
+		$all['embed_page'] = array(
+			'code'     => 'ks_concierge_page_unembeddable',
+			'message'  => $reason,
+			'url'      => $url,
+			'provider' => Ks_Concierge_Settings::get_provider( 'embed' ),
+			'model'    => (string) Ks_Concierge_Settings::get( 'embeddings_model', '' ),
+			'time'     => time(),
+		);
+		update_option( self::ERROR_OPTION, $all, false );
+	}
+
+	/**
+	 * Drop the page-level embedding failure notice.
+	 *
+	 * Recording without a matching clear leaves the notice on screen for ever,
+	 * naming a URL that may since have been fixed, excluded or deleted — and it
+	 * is the operator's only signal, so a stale one makes the channel useless.
+	 *
+	 * @param string $url Clear only this URL's notice; empty clears any.
+	 * @return void
+	 */
+	public static function clear_page_embed_failure( $url = '' ) {
+		$all = get_option( self::ERROR_OPTION, array() );
+		if ( ! is_array( $all ) || ! isset( $all['embed_page'] ) ) {
+			return;
+		}
+		if ( '' !== $url ) {
+			$recorded = isset( $all['embed_page']['url'] ) ? (string) $all['embed_page']['url'] : '';
+			if ( $recorded !== $url ) {
+				return;
+			}
+		}
+		unset( $all['embed_page'] );
+		update_option( self::ERROR_OPTION, $all, false );
+	}
+
+	/**
 	 * Drop a role's recorded failure after a successful call.
 	 *
 	 * @param string $role embed|chat.
@@ -818,20 +1009,191 @@ class Ks_Concierge_OpenAI {
 		if ( '' !== $key ) {
 			$headers['Authorization'] = 'Bearer ' . $key;
 		}
+		$encoded = wp_json_encode( $body );
+		if ( false === $encoded ) {
+			// Sending false as the body posts an empty request, and the provider's
+			// generic 400 would be recorded as if the endpoint had refused valid
+			// input. Name the real cause instead.
+			return new WP_Error(
+				'ks_concierge_encode_failed',
+				__( 'リクエストを組み立てられませんでした（送信する文字列に不正な文字が含まれています）。', 'kashiwazaki-seo-concierge' )
+			);
+		}
 		$args = array(
 			'timeout' => $timeout,
 			'headers' => $headers,
-			'body'    => wp_json_encode( $body ),
+			'body'    => $encoded,
 		);
+		// Remembered so record_usage() can settle the reservation down to what the
+		// call actually cost once the token counts come back. Any reservation left
+		// over from an earlier call that never settled is released first, rather
+		// than being overwritten and stranded in the counter for the rest of the
+		// period.
+		self::release_pending_cost();
+		// Held per counter key rather than as one period pair: a retry that crosses
+		// a UTC boundary reserves against the new day or month, and settling the
+		// whole amount against the period the request started in would leave the
+		// new one holding a reservation nothing ever returns.
+		self::$pending_cost = array();
 
 		$attempts = 0;
 		$result   = null;
+		// Wrapped so that every way out of the loop below — a 4xx, a transport
+		// failure, an unparseable 2xx, an exception — gives back the spend it
+		// reserved. Only a call that reaches record_usage() settles its own
+		// reservation to the real figure; everything else must release, and doing
+		// that at each exit separately is how most of them came to be missing it.
+		$settled = false;
+		try {
 		while ( $attempts < 2 ) {
 			$attempts++;
-			// Count every actual call attempt against the call-count cap, before
-			// the send, so failed responses (4xx/5xx) and retries also count and
-			// cannot bypass the cap in a failure loop.
-			self::record_request();
+			// Claim a slot against the call-count cap before the send, so failed
+			// responses (4xx/5xx) and retries also count and cannot bypass the cap
+			// in a failure loop — and so concurrent senders are separated. The
+			// breaker check above reads totals, which every simultaneous caller
+			// sees at the same under-budget value; only the number returned here is
+			// unique to this attempt, so it is what decides whether to go ahead.
+			// Both periods are fixed once, before either reservation, so a request
+			// that straddles a UTC boundary returns its slots to the periods it
+			// took them from.
+			$day_key   = self::COUNTER_DAY . gmdate( 'Y-m-d' );
+			$month_key = self::COUNTER_MONTH . gmdate( 'Y-m' );
+			$d_limit   = (int) Ks_Concierge_Settings::get( 'request_limit_daily', 0 );
+			$m_limit   = (int) Ks_Concierge_Settings::get( 'request_limit_monthly', 0 );
+
+			$slot   = self::reserve_slot( $day_key );
+			$m_slot = self::reserve_slot( $month_key );
+
+			// Hourly share of the daily allowance. See HOURLY_DIVISOR.
+			$hour_key   = self::COUNTER_HOUR . gmdate( 'Y-m-d-H' );
+			$hour_slot  = 0;
+			$hour_limit = 0;
+			if ( $d_limit > 0 ) {
+				$divisor    = (int) apply_filters( 'ks_concierge_hourly_divisor', self::HOURLY_DIVISOR );
+				$divisor    = max( 1, $divisor );
+				$hour_limit = (int) ceil( $d_limit / $divisor );
+				$hour_slot  = self::reserve_slot( $hour_key );
+			}
+
+			// Spend is held the same way. The USD caps were previously judged from
+			// the recorded total, which is only written after a response arrives —
+			// so concurrent callers at the boundary all read the same under-budget
+			// figure and all sent, and the cap only ever constrained yesterday.
+			// The worst case is reserved now and settled to the real figure once
+			// the answer (and its token counts) exist.
+			$cost_day_key   = self::COST_DAY . gmdate( 'Y-m-d' );
+			$cost_month_key = self::COST_MONTH . gmdate( 'Y-m' );
+			$max_nano       = self::max_cost_nano( $role, (string) ( isset( $body['model'] ) ? $body['model'] : '' ), $body );
+			$cost_daily     = (float) Ks_Concierge_Settings::get( 'cost_limit_daily', 0 );
+			$cost_monthly   = (float) Ks_Concierge_Settings::get( 'cost_limit_monthly', 0 );
+			$cost_over      = false;
+			$held_nano      = 0;
+			$day_nano       = 0;
+			$month_nano     = 0;
+			$cost_unavailable_tokens = false;
+			// A paid endpoint whose price is unknown reserves nothing in USD, and the
+			// token cap it would fall back on is read from the usage table — written
+			// only after a response. Concurrent callers would all read the same
+			// under-budget figure. Reserve the tokens themselves so that cap is
+			// enforced the same way the others are.
+			// Flat-rate subscriptions are included: they accrue no money, so the USD
+			// cap can never fire and the token cap is the only bound on a runaway
+			// loop there — which is exactly what the settings screen tells the
+			// operator to use for them. Only genuinely local endpoints, which meter
+			// nothing at all, are outside this.
+			if ( null === $max_nano && ! Ks_Concierge_Settings::is_local_free( $role ) ) {
+				$t_daily   = (int) Ks_Concierge_Settings::get( 'token_limit_daily', 0 );
+				$t_monthly = (int) Ks_Concierge_Settings::get( 'token_limit_monthly', 0 );
+				if ( $t_daily > 0 || $t_monthly > 0 ) {
+					// Padded like the USD reservation, and settled by the same
+					// divisor afterwards. Reserving the raw estimate while settling
+					// it down by the safety factor would let an endpoint that hides
+					// its usage pass roughly three times the token cap.
+					$tok_safety = (float) apply_filters( 'ks_concierge_cost_reserve_safety', 3.0, $role, (string) ( isset( $body['model'] ) ? $body['model'] : '' ) );
+					if ( $tok_safety < 1.0 ) {
+						$tok_safety = 1.0;
+					}
+					$est_tokens = (int) ceil( self::max_tokens_estimate( $body ) * $tok_safety );
+					$tok_day    = self::COST_DAY . 'tok:' . $role . ':' . gmdate( 'Y-m-d' );
+					$tok_month  = self::COST_MONTH . 'tok:' . $role . ':' . gmdate( 'Y-m' );
+					$td         = self::add_to_counter( $tok_day, $est_tokens );
+					$tm         = self::add_to_counter( $tok_month, $est_tokens );
+					foreach ( array( $tok_day, $tok_month ) as $held_key ) {
+						if ( ! isset( self::$pending_cost[ $held_key ] ) ) {
+							self::$pending_cost[ $held_key ] = 0;
+						}
+						self::$pending_cost[ $held_key ] += $est_tokens;
+					}
+					if ( ( $t_daily > 0 && $td > $t_daily ) || ( $t_monthly > 0 && $tm > $t_monthly ) ) {
+						$cost_over = true;
+					}
+					if ( $td <= 0 || $tm <= 0 ) {
+						$cost_unavailable_tokens = true;
+					}
+				}
+			}
+			if ( null !== $max_nano && ( $cost_daily > 0 || $cost_monthly > 0 ) ) {
+				$held_nano  = $max_nano;
+				$day_nano   = self::add_to_counter( $cost_day_key, $max_nano );
+				$month_nano = self::add_to_counter( $cost_month_key, $max_nano );
+				$cost_over  = ( $cost_daily > 0 && $day_nano > (int) round( $cost_daily * 1000000000 ) )
+					|| ( $cost_monthly > 0 && $month_nano > (int) round( $cost_monthly * 1000000000 ) );
+				foreach ( array( $cost_day_key, $cost_month_key ) as $held_key ) {
+					if ( ! isset( self::$pending_cost[ $held_key ] ) ) {
+						self::$pending_cost[ $held_key ] = 0;
+					}
+					self::$pending_cost[ $held_key ] += $max_nano;
+				}
+			}
+
+			// A reservation that could not be taken (a failed write, a replaced
+			// $wpdb that answered nothing) leaves the cap unenforceable, so refuse
+			// rather than send an uncounted paid request.
+			// A reservation that could not be taken at all is a different problem
+			// from being over the cap — the counter table is missing or unwritable
+			// — and telling the operator to look at their spending limits would
+			// send them after the wrong thing entirely.
+			// A cost counter that would not write leaves the spend cap unenforced for
+			// this call, which is the same situation as a missing request counter.
+			$cost_unavailable = ( $held_nano > 0 && ( $day_nano <= 0 || $month_nano <= 0 ) )
+				|| ! empty( $cost_unavailable_tokens );
+			$unavailable      = ( $slot <= 0 || $m_slot <= 0 || $cost_unavailable )
+				|| ( $hour_limit > 0 && $hour_slot <= 0 );
+			$over        = $cost_over
+				|| ( $d_limit > 0 && $slot > $d_limit )
+				|| ( $m_limit > 0 && $m_slot > $m_limit )
+				|| ( $hour_limit > 0 && $hour_slot > $hour_limit );
+			if ( $unavailable || $over ) {
+				// The spend reservation is handed back by the finally block below,
+				// which covers this exit like every other.
+				// Give back only what was actually taken: releasing a counter that
+				// never recorded this attempt would decrement someone else's slot.
+				if ( $slot > 0 ) {
+					self::release_slot( $day_key );
+				}
+				if ( $m_slot > 0 ) {
+					self::release_slot( $month_key );
+				}
+				if ( $hour_slot > 0 ) {
+					self::release_slot( $hour_key );
+				}
+				if ( $unavailable ) {
+					return new WP_Error(
+						'ks_concierge_counter_unavailable',
+						__( '利用回数を記録できなかったため、呼び出しを中止しました（プラグインのデータベーステーブルが作成されていない可能性があります）。プラグインを再有効化してください。', 'kashiwazaki-seo-concierge' )
+					);
+				}
+				if ( $hour_limit > 0 && $hour_slot > $hour_limit ) {
+					// Distinguished from the daily and monthly caps: this one clears
+					// within the hour, and telling the operator to wait for tomorrow
+					// (or to raise a limit they are nowhere near) would be wrong.
+					return new WP_Error(
+						'ks_concierge_hourly_limit',
+						__( '短時間に集中したため、一時的に呼び出しを止めています（1時間以内に自動で回復します）。', 'kashiwazaki-seo-concierge' )
+					);
+				}
+				return new WP_Error( 'ks_concierge_cost_limit', __( 'AI spending limit reached; request blocked.', 'kashiwazaki-seo-concierge' ) );
+			}
 			$result = wp_remote_post( $base . $endpoint, $args );
 			if ( ! is_wp_error( $result ) ) {
 				$code = (int) wp_remote_retrieve_response_code( $result );
@@ -865,7 +1227,15 @@ class Ks_Concierge_OpenAI {
 		if ( $code < 200 || $code >= 300 || ! is_array( $data ) ) {
 			return new WP_Error( 'ks_concierge_http_' . $code, self::error_message( $result ) );
 		}
+		// Handed to the caller, which reads the token counts and settles the
+		// reservation in record_usage(). Not released here.
+		$settled = true;
 		return $data;
+		} finally {
+			if ( ! $settled ) {
+				self::release_pending_cost();
+			}
+		}
 	}
 
 	/**
@@ -886,6 +1256,349 @@ class Ks_Concierge_OpenAI {
 	}
 
 	/**
+	 * Whether a failure is about the site as a whole rather than one page.
+	 *
+	 * A missing key, a tripped cap, an unwritable counter table: none of these say
+	 * anything about the page being processed. Recording them against a page marks
+	 * a perfectly good URL as failing, and after enough attempts parks it and
+	 * names it on the settings screen as the thing to exclude — sending the
+	 * operator after a page while the real fault is site-wide.
+	 *
+	 * @param WP_Error|mixed $error Failure to classify.
+	 * @return bool
+	 */
+	public static function is_site_wide_failure( $error ) {
+		if ( ! is_wp_error( $error ) ) {
+			return false;
+		}
+		$code = (string) $error->get_error_code();
+
+		// Listed the other way round: everything is treated as site-wide unless it
+		// is one of the few failures that a specific page can actually cause.
+		// Enumerating the site-wide codes instead meant every new or overlooked
+		// code defaulted to "blame the page", which is the expensive direction —
+		// good URLs collect failure strikes, get parked for a week and are named on
+		// the settings screen as the thing to exclude, while the real fault is the
+		// key, the endpoint or the model.
+		//
+		// A page can only be at fault for what its own text caused:
+		//  - ks_concierge_embed_input_empty: this page yielded nothing to embed.
+		//  - ks_concierge_http_400 / 413 / 422: the payload built from this page
+		//    was refused (too long, malformed for the model).
+		//  - ks_concierge_refusal: the model declined this particular content.
+		// Everything else — a missing key, a bad base URL, a wrong model name, a
+		// provider outage, a tripped cap, a response shape the parser cannot read
+		// (ks_concierge_embed_empty, ks_concierge_parse), a 404 from a mistyped
+		// endpoint, a 402 for an unpaid account — is the same for every page in
+		// the batch.
+		// 400 and 422 are deliberately NOT here. They do arise from one page's
+		// text being unacceptable, but they arise just as readily from a wrong
+		// model name, a dimension count the model does not offer or a
+		// response_format the endpoint does not support — and the two are
+		// indistinguishable from the status alone. The costs are not symmetric:
+		// calling a configuration fault "this page's fault" gives every page in
+		// the site a failure strike and parks it for a week, while calling a
+		// page fault site-wide only ends the batch early and retries next run.
+		// 413 stays page-specific because a payload too large is a statement
+		// about the payload, which is built from this page alone.
+		$page_specific = array(
+			'ks_concierge_embed_input_empty',
+			'ks_concierge_http_413',
+			'ks_concierge_refusal',
+		);
+		return ! in_array( $code, $page_specific, true );
+	}
+
+	/**
+	 * Reserve one slot against a named counter and report the number taken.
+	 *
+	 * Called for every actual API call attempt (including failed responses and
+	 * retries) so the call-count cap cannot be bypassed by a loop of failing
+	 * requests. Reading the total and then sending is not enough on its own: any
+	 * number of concurrent senders read the same under-budget total and all
+	 * proceed, so the cap is only ever enforced against yesterday's traffic. The
+	 * slot is therefore claimed first and the caller judged on the number it was
+	 * given.
+	 *
+	 * Two details make the number trustworthy:
+	 *
+	 * - It comes back through $wpdb->insert_id, not a follow-up SELECT
+	 *   LAST_INSERT_ID(). That value is per connection, and a drop-in db.php
+	 *   replacement can route a bare SELECT to a read replica — a different
+	 *   connection, which would answer 0 or someone else's number.
+	 * - The counters table has no AUTO_INCREMENT column. On a table that has one,
+	 *   an INSERT that actually inserts generates a row id and that id overwrites
+	 *   what LAST_INSERT_ID(expr) put in place, so the first call of each period
+	 *   would read back the table's next id — a number in the hundreds of
+	 *   thousands on a mature site — and be refused as over the cap.
+	 *
+	 * @param string $key Counter key (e.g. "req:2026-09-09").
+	 * @return int This attempt's position in that counter (0 when unavailable).
+	 */
+	protected static function reserve_slot( $key ) {
+		global $wpdb;
+		$table = $wpdb->prefix . 'ks_concierge_counters';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$ok = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO {$table} (counter_key, counter_value, updated_at)
+				 VALUES (%s, LAST_INSERT_ID(1), %s)
+				 ON DUPLICATE KEY UPDATE counter_value = LAST_INSERT_ID( counter_value + 1 ), updated_at = VALUES(updated_at)",
+				$key,
+				current_time( 'mysql', true )
+			)
+		);
+		if ( false === $ok ) {
+			return 0;
+		}
+		return (int) $wpdb->insert_id;
+	}
+
+	/**
+	 * Hand back whatever spend reservation is still held for this request.
+	 *
+	 * Every path out of send() that does not reach record_usage() has to release,
+	 * and there are several: a 4xx, a transport failure, a second 5xx, a 2xx whose
+	 * body will not parse. Releasing at each of them separately is how the release
+	 * came to be missing from most of them, so it is done in one place that every
+	 * exit runs through instead.
+	 *
+	 * @return void
+	 */
+	protected static function release_pending_cost() {
+		if ( ! is_array( self::$pending_cost ) ) {
+			return;
+		}
+		foreach ( self::$pending_cost as $key => $nano ) {
+			if ( (int) $nano > 0 ) {
+				self::add_to_counter( $key, -(int) $nano );
+			}
+		}
+		self::$pending_cost = null;
+	}
+
+	/**
+	 * Note that a provider returned a billed response without token counts.
+	 *
+	 * The estimate charged in that case is the plugin's own, not the provider's,
+	 * and the operator needs to know the figures on the usage screen are estimates
+	 * rather than wonder why a cap fired early.
+	 *
+	 * @param string $role embed|chat.
+	 * @return void
+	 */
+	protected static function record_unmetered( $role ) {
+		$all = get_option( self::ERROR_OPTION, array() );
+		if ( ! is_array( $all ) ) {
+			$all = array();
+		}
+		$all['unmetered'] = array(
+			'code'     => 'ks_concierge_usage_missing',
+			'role'     => $role,
+			'provider' => Ks_Concierge_Settings::get_provider( $role ),
+			'time'     => time(),
+		);
+		update_option( self::ERROR_OPTION, $all, false );
+	}
+
+	/**
+	 * Spend held against a counter, in USD.
+	 *
+	 * @param string $key Counter key.
+	 * @return float
+	 */
+	public static function reserved_cost( $key ) {
+		global $wpdb;
+		$table = $wpdb->prefix . 'ks_concierge_counters';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$nano = (int) $wpdb->get_var( $wpdb->prepare( "SELECT counter_value FROM {$table} WHERE counter_key = %s", $key ) );
+		return $nano / 1000000000;
+	}
+
+	/**
+	 * Add to a counter and report its new total.
+	 *
+	 * The same claim-then-judge shape as reserve_slot(), but for an amount rather
+	 * than a single slot: spend has to be held against the cap before the request
+	 * is sent, because reading the recorded total first lets every concurrent
+	 * caller see the same under-budget figure and all send.
+	 *
+	 * @param string $key    Counter key.
+	 * @param int    $amount Amount to add (may be negative to settle a reservation).
+	 * @return int New total (0 when unavailable).
+	 */
+	protected static function add_to_counter( $key, $amount ) {
+		global $wpdb;
+		$table  = $wpdb->prefix . 'ks_concierge_counters';
+		$amount = (int) $amount;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$ok = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO {$table} (counter_key, counter_value, updated_at)
+				 VALUES (%s, LAST_INSERT_ID( GREATEST( %d, 0 ) ), %s)
+				 ON DUPLICATE KEY UPDATE
+				 counter_value = LAST_INSERT_ID( GREATEST( CAST( counter_value AS SIGNED ) + %d, 0 ) ),
+				 updated_at = VALUES(updated_at)",
+				$key,
+				$amount,
+				current_time( 'mysql', true ),
+				$amount
+			)
+		);
+		if ( false === $ok ) {
+			return 0;
+		}
+		return (int) $wpdb->insert_id;
+	}
+
+	/**
+	 * Worst-case token count for one call.
+	 *
+	 * One token per character, not the conventional four: that figure is an
+	 * English average, and Japanese runs far denser. A reservation that
+	 * under-counts is worse than one that over-counts, since the surplus is
+	 * returned moments later while a shortfall is spent.
+	 *
+	 * @param array $body Request body.
+	 * @return int
+	 */
+	protected static function max_tokens_estimate( array $body ) {
+		$chars = 0;
+		if ( isset( $body['input'] ) ) {
+			foreach ( (array) $body['input'] as $one ) {
+				$chars += strlen( (string) $one );
+			}
+		}
+		if ( isset( $body['messages'] ) ) {
+			foreach ( (array) $body['messages'] as $msg ) {
+				$chars += isset( $msg['content'] ) ? strlen( (string) $msg['content'] ) : 0;
+			}
+		}
+		$out = 0;
+		if ( isset( $body['max_completion_tokens'] ) ) {
+			$out = (int) $body['max_completion_tokens'];
+		} elseif ( isset( $body['max_tokens'] ) ) {
+			$out = (int) $body['max_tokens'];
+		}
+		return $chars + $out;
+	}
+
+	/**
+	 * Highest possible cost of one call, in nano-dollars.
+	 *
+	 * Reserving requires knowing the worst case before the answer exists. The
+	 * input size is known, and the output is bounded by the ceiling with_output_cap()
+	 * puts on every chat request, so the maximum is computable. Embeddings have no
+	 * output tokens at all.
+	 *
+	 * @param string $role  embed|chat.
+	 * @param string $model Model id.
+	 * @param array  $body  Request body.
+	 * @return int|null Nano-dollars, or null when the price is unknown (free/local/unresolved).
+	 */
+	protected static function max_cost_nano( $role, $model, array $body ) {
+		$price = self::price_for( $role, $model );
+		if ( null === $price || ! empty( $price['free'] ) ) {
+			return null;
+		}
+		// A reservation is only as good as its worst case, and two things here are
+		// estimates rather than facts: how many tokens the text becomes, and what
+		// the model charges when it is not in the price table. Both are padded, and
+		// the padding is deliberately generous — reserving too much only delays a
+		// call until the reservation settles moments later, while reserving too
+		// little lets the spend cap be passed with real money.
+		$safety = (float) apply_filters( 'ks_concierge_cost_reserve_safety', 3.0, $role, $model );
+		if ( $safety < 1.0 ) {
+			$safety = 1.0;
+		}
+		$chars = 0;
+		if ( isset( $body['input'] ) ) {
+			foreach ( (array) $body['input'] as $one ) {
+				$chars += strlen( (string) $one );
+			}
+		}
+		if ( isset( $body['messages'] ) ) {
+			foreach ( (array) $body['messages'] as $msg ) {
+				$chars += isset( $msg['content'] ) ? strlen( (string) $msg['content'] ) : 0;
+			}
+		}
+		// One token per character, not the conventional four. That figure is an
+		// English average; Japanese, and any text that tokenises badly, run far
+		// denser, and this method must not under-count.
+		$in_tokens = $chars;
+		$out_tokens = 0;
+		if ( isset( $body['max_completion_tokens'] ) ) {
+			$out_tokens = (int) $body['max_completion_tokens'];
+		} elseif ( isset( $body['max_tokens'] ) ) {
+			$out_tokens = (int) $body['max_tokens'];
+		}
+		$usd = ( $in_tokens / 1000 ) * (float) $price['in'] + ( $out_tokens / 1000 ) * (float) $price['out'];
+		return (int) ceil( $usd * $safety * 1000000000 );
+	}
+
+	/**
+	 * Give back a slot reserved by reserve_slot().
+	 *
+	 * @param string $key Counter key the slot was taken from.
+	 * @return void
+	 */
+	protected static function release_slot( $key ) {
+		global $wpdb;
+		$table = $wpdb->prefix . 'ks_concierge_counters';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET counter_value = counter_value - 1 WHERE counter_key = %s AND counter_value > 0", $key ) );
+	}
+
+	/**
+	 * Delete reservation counters for periods that are over.
+	 *
+	 * One row is created per day and per month and nothing else removes them. The
+	 * previous period is kept so a request that began just before a UTC boundary
+	 * can still return its reservation.
+	 *
+	 * @return int Rows removed.
+	 */
+	public static function prune_counters() {
+		global $wpdb;
+		$table = $wpdb->prefix . 'ks_concierge_counters';
+		// Derived arithmetically rather than with strtotime(): its relative
+		// formats are evaluated in PHP's default timezone, which another plugin
+		// can change, and the keys these must match are gmdate() strings. A day
+		// off here would delete the counter a live period is still counting into.
+		$now         = time();
+		$first_of_mo = gmmktime( 0, 0, 0, (int) gmdate( 'n', $now ), 1, (int) gmdate( 'Y', $now ) );
+		// Deleted by period rather than by an exact key list. The list missed the
+		// per-role token counters entirely — their keys carry the role in the
+		// middle — so the sweep removed them daily and the token cap they enforce
+		// reset with them. Matching on the period the key ends with keeps every
+		// counter of the current and previous periods, whatever its shape.
+		$suffixes = array(
+			gmdate( 'Y-m-d', $now ),
+			gmdate( 'Y-m-d', $now - DAY_IN_SECONDS ),
+			gmdate( 'Y-m', $now ),
+			gmdate( 'Y-m', $first_of_mo - DAY_IN_SECONDS ),
+			gmdate( 'Y-m-d-H', $now ),
+			gmdate( 'Y-m-d-H', $now - HOUR_IN_SECONDS ),
+		);
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (int) $wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$table}
+				 WHERE counter_key NOT LIKE %s AND counter_key NOT LIKE %s
+				   AND counter_key NOT LIKE %s AND counter_key NOT LIKE %s
+				   AND counter_key NOT LIKE %s AND counter_key NOT LIKE %s",
+				'%' . $wpdb->esc_like( $suffixes[0] ),
+				'%' . $wpdb->esc_like( $suffixes[1] ),
+				'%' . $wpdb->esc_like( $suffixes[2] ),
+				'%' . $wpdb->esc_like( $suffixes[3] ),
+				'%' . $wpdb->esc_like( $suffixes[4] ),
+				'%' . $wpdb->esc_like( $suffixes[5] )
+			)
+		);
+	}
+
+
+	/**
 	 * Record token usage and write-time estimated cost for the current UTC day.
 	 *
 	 * Cost is computed in nano-dollars (1e-9 USD) integers at the price in effect
@@ -899,25 +1612,6 @@ class Ks_Concierge_OpenAI {
 	 * @param bool   $has_usage         Whether token counts were received.
 	 * @return void
 	 */
-	/**
-	 * Increment the call-count for today by one. Called for every actual API
-	 * call attempt (including failed responses and retries) so the call-count
-	 * cap cannot be bypassed by a loop of failing requests.
-	 *
-	 * @return void
-	 */
-	protected static function record_request() {
-		global $wpdb;
-		$table = $wpdb->prefix . 'ks_concierge_usage';
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query(
-			$wpdb->prepare(
-				"INSERT INTO {$table} (day, requests) VALUES (%s, 1) ON DUPLICATE KEY UPDATE requests = requests + 1",
-				gmdate( 'Y-m-d' )
-			)
-		);
-	}
-
 	protected static function record_usage( $role, $model, $prompt_tokens, $completion_tokens, $has_usage ) {
 		global $wpdb;
 		$table = $wpdb->prefix . 'ks_concierge_usage';
@@ -945,6 +1639,74 @@ class Ks_Concierge_OpenAI {
 		$embed_nano   = ( 'embed' === $role ) ? $cost_nano : 0;
 		$chat_nano    = ( 'chat' === $role ) ? $cost_nano : 0;
 		$est_cost     = $cost_nano / 1000000000;
+
+		// Settle the reservation taken before the send. The held figure was the
+		// worst case (full input estimate plus the output ceiling); the difference
+		// is handed back so a day of short answers does not consume the budget of
+		// a day of long ones. Settled against the period the reservation was taken
+		// in, not the period this line happens to run in.
+		if ( is_array( self::$pending_cost ) && ! $has_usage && ! $local_free ) {
+			// The provider answered 2xx but reported no token counts. Settling to
+			// zero would let a paid endpoint that omits `usage` run to the request
+			// cap without ever registering against the spend cap, so something has
+			// to be charged — but the figure held is the worst case used to decide
+			// whether to send at all (padded by the safety factor and counting one
+			// token per byte), which is several times the real price. Charging that
+			// would trip a monthly cap at a fraction of its real budget and leave
+			// the site refusing calls for the rest of the month.
+			//
+			// The padding is therefore removed and the unpadded estimate kept: high
+			// enough that an endpoint hiding its usage cannot spend unmetered, close
+			// enough that the cap still means roughly what it says.
+			$safety = (float) apply_filters( 'ks_concierge_cost_reserve_safety', 3.0, $role, $model );
+			if ( $safety < 1.0 ) {
+				$safety = 1.0;
+			}
+			foreach ( self::$pending_cost as $key => $held ) {
+				$keep  = (int) round( (int) $held / $safety );
+				$delta = $keep - (int) $held;
+				if ( 0 !== $delta ) {
+					self::add_to_counter( $key, $delta );
+				}
+			}
+			self::$pending_cost = null;
+			// Recorded so the estimate is visible rather than only implied by a
+			// breaker that trips for no stated reason.
+			self::record_unmetered( $role );
+		}
+		if ( is_array( self::$pending_cost ) ) {
+			// Settled against each counter that was actually charged. A retry that
+			// crossed a UTC boundary reserved against two days (or two months), and
+			// both have to come back down to the real figure.
+			$today     = self::COST_DAY . gmdate( 'Y-m-d' );
+			$month     = self::COST_MONTH . gmdate( 'Y-m' );
+			$tok_today = self::COST_DAY . 'tok:' . $role . ':' . gmdate( 'Y-m-d' );
+			$tok_month = self::COST_MONTH . 'tok:' . $role . ':' . gmdate( 'Y-m' );
+			$tokens    = (int) $prompt_tokens + (int) $completion_tokens;
+			foreach ( self::$pending_cost as $key => $held ) {
+				$held = (int) $held;
+				if ( $held <= 0 ) {
+					continue;
+				}
+				// Money and tokens are held in different counters and settle to
+				// different figures. Comparing a token counter against the USD
+				// total would settle it to zero, which releases the whole
+				// reservation and leaves the token cap counting nothing.
+				if ( $key === $tok_today || $key === $tok_month ) {
+					$actual = $tokens;
+				} elseif ( $key === $today || $key === $month ) {
+					$actual = (int) $cost_nano;
+				} else {
+					// A period only a retry touched: release it entirely.
+					$actual = 0;
+				}
+				$delta = $actual - $held;
+				if ( 0 !== $delta ) {
+					self::add_to_counter( $key, $delta );
+				}
+			}
+			self::$pending_cost = null;
+		}
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->query(
@@ -1004,9 +1766,14 @@ class Ks_Concierge_OpenAI {
 	 */
 	public static function usage_requests( $day ) {
 		global $wpdb;
-		$table = $wpdb->prefix . 'ks_concierge_usage';
+		$table = $wpdb->prefix . 'ks_concierge_counters';
+		// The count lives in the reservation counters, not in the usage table:
+		// reservations are taken before the send (so a refused or failed call is
+		// counted too) and the usage row is only written afterwards, from the
+		// response. Reading the usage row here would report 0 for ever and leave
+		// the pre-send breaker permanently open.
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$val = $wpdb->get_var( $wpdb->prepare( "SELECT requests FROM {$table} WHERE day = %s", $day ) );
+		$val = $wpdb->get_var( $wpdb->prepare( "SELECT counter_value FROM {$table} WHERE counter_key = %s", self::COUNTER_DAY . $day ) );
 		return (int) $val;
 	}
 
@@ -1018,9 +1785,9 @@ class Ks_Concierge_OpenAI {
 	 */
 	public static function usage_requests_month( $month ) {
 		global $wpdb;
-		$table = $wpdb->prefix . 'ks_concierge_usage';
+		$table = $wpdb->prefix . 'ks_concierge_counters';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$val = $wpdb->get_var( $wpdb->prepare( "SELECT SUM(requests) FROM {$table} WHERE day LIKE %s", $wpdb->esc_like( $month ) . '%' ) );
+		$val = $wpdb->get_var( $wpdb->prepare( "SELECT counter_value FROM {$table} WHERE counter_key = %s", self::COUNTER_MONTH . $month ) );
 		return (int) $val;
 	}
 
