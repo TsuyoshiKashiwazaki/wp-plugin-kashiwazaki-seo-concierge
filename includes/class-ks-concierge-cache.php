@@ -161,6 +161,10 @@ class Ks_Concierge_Cache {
 		// a delete issued while a scheduled run holds the lock is undone when that
 		// run writes its state back, and the button would silently do nothing.
 		update_option( self::RESTART_KEY, 1, false );
+		// Rebuilding discards answers bound to pages that changed. Pressing the
+		// button asks for more than that — "answer from scratch" — and it must hold
+		// even when the rebuild finds nothing new.
+		$this->flush_answer_cache();
 		$this->run_reindex();
 		// If a concurrent run held the lock, run_reindex() returned without doing
 		// anything and the request is still pending. Queue a run to consume it as
@@ -549,7 +553,12 @@ class Ks_Concierge_Cache {
 				$title   = (string) $page->title;
 				$summary = (string) $page->summary;
 
-				if ( '' === $title || '' === $summary ) {
+				// An empty content hash means "read this page again": it is new, its
+				// source reports a later modification date, or the way its text is
+				// extracted has changed. The previous text stays in place until then,
+				// so the page keeps being found and described in the meantime.
+				$has_text = ( '' !== $title && '' !== $summary );
+				if ( ! $has_text || '' === (string) $page->content_hash ) {
 					$meta = $parser->fetch_page_meta( $url );
 					if ( null === $meta ) {
 						if ( $parser->last_meta_not_html ) {
@@ -571,7 +580,14 @@ class Ks_Concierge_Cache {
 						// vector, so demote only after repeated failures — the same
 						// policy the reachability sweep already applies.
 						$fails = (int) $this->bump_failure( (int) $page->id, 'meta_failures' );
-						if ( $fails >= self::META_FAIL_LIMIT ) {
+						if ( $fails >= self::META_FAIL_LIMIT && $has_text ) {
+							// The page is already indexed and only the re-read failed.
+							// Keep what is there; whether the page still exists is for
+							// the reachability check to decide.
+							$this->upsert_page( $url, $title, $summary, hash( 'sha256', $title . '|' . $summary ), $page->lastmod );
+							$this->reset_failure( (int) $page->id, 'meta_failures' );
+							$stats['skipped']++;
+						} elseif ( $fails >= self::META_FAIL_LIMIT ) {
 							$this->upsert_broken( $url );
 							$stats['broken']++;
 						} else {
@@ -580,8 +596,8 @@ class Ks_Concierge_Cache {
 						continue;
 					}
 					$this->reset_failure( (int) $page->id, 'meta_failures' );
-					$title   = '' === $title ? $meta['title'] : $title;
-					$summary = '' === $summary ? $meta['summary'] : $summary;
+					$title   = '' === $meta['title'] ? $title : $meta['title'];
+					$summary = '' === $meta['summary'] ? $summary : $meta['summary'];
 				}
 
 				$embed_input = trim( $title . "\n" . $summary );
@@ -603,6 +619,12 @@ class Ks_Concierge_Cache {
 				$content_hash = hash( 'sha256', $title . '|' . $summary );
 				$page_id      = $this->upsert_page( $url, $title, $summary, $content_hash, $page->lastmod );
 				if ( ! $page_id ) {
+					continue;
+				}
+				if ( $content_hash === (string) $page->embedded_hash ) {
+					// Read again and found unchanged: the stored vector was made from
+					// exactly this text, so there is nothing to pay for.
+					$stats['skipped']++;
 					continue;
 				}
 
@@ -734,7 +756,6 @@ class Ks_Concierge_Cache {
 			$this->reconcile_removed( wp_list_pluck( $entries, 'url' ) );
 		}
 
-		$emb = $wpdb->prefix . 'ks_concierge_embeddings';
 		foreach ( $entries as $entry ) {
 			// Discovery is the other half of the run that can outlast the lease:
 			// collect_entries() fetches every child sitemap sequentially, and this
@@ -772,27 +793,26 @@ class Ks_Concierge_Cache {
 				if ( 'active' === $new_status && 'active' !== (string) $existing->status ) {
 					$this->reset_failure( (int) $existing->id, 'meta_failures' );
 				}
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$wpdb->update(
-					$wpdb->prefix . 'ks_concierge_pages',
-					array(
-						'lastmod'    => $lastmod,
-						'status'     => $new_status,
-						'priority'   => $this->priority_for( $url ),
-						// Recomputed like priority. Detection rules can change, and
-						// a row keeping a value from the old rules would stay
-						// filtered out of results that should include it.
-						'lang'       => self::detect_lang( $url ),
-						'updated_at' => current_time( 'mysql', true ),
-					),
-					array( 'id' => $existing->id )
+				$data = array(
+					'lastmod'    => $lastmod,
+					'status'     => $new_status,
+					'priority'   => $this->priority_for( $url ),
+					// Recomputed like priority. Detection rules can change, and
+					// a row keeping a value from the old rules would stay
+					// filtered out of results that should include it.
+					'lang'       => self::detect_lang( $url ),
+					'updated_at' => current_time( 'mysql', true ),
 				);
 				if ( $changed ) {
-					// Flag for re-embed without dropping the existing vector from
-					// search: clear the embedding content hash so the candidate
-					// query picks it up.
-					// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-					$wpdb->query( $wpdb->prepare( "UPDATE {$emb} SET content_hash = NULL WHERE page_id = %d", (int) $existing->id ) );
+					// Have the embedding phase read the page again, without dropping
+					// the existing text or vector from search. Clearing the vector's
+					// hash instead, as before, paid for a new vector of the old text:
+					// the page itself was never fetched a second time.
+					$data['content_hash'] = '';
+				}
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->update( $wpdb->prefix . 'ks_concierge_pages', $data, array( 'id' => $existing->id ) );
+				if ( $changed ) {
 					// Answers that recommended this page were written from its old
 					// title and summary, so they no longer describe it.
 					$this->purge_answer_cache_for_url( $url );
@@ -909,7 +929,7 @@ class Ks_Concierge_Cache {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		return $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT p.* FROM {$pages} p
+				"SELECT p.*, e.content_hash AS embedded_hash FROM {$pages} p
 				 LEFT JOIN {$emb} e ON e.page_id = p.id AND e.embed_sig = %s
 				 WHERE p.status = 'active' AND p.id > %d
 				 AND ( e.id IS NULL OR e.content_hash IS NULL OR e.content_hash <> p.content_hash )
@@ -1076,7 +1096,7 @@ class Ks_Concierge_Cache {
 			}
 		}
 		if ( $changed > 0 ) {
-			Ks_Concierge_Embeddings::flush_matrix_cache();
+			Ks_Concierge_Embeddings::mark_index_changed();
 		}
 		return $changed;
 	}
@@ -1548,7 +1568,7 @@ class Ks_Concierge_Cache {
 		}
 
 		if ( $changed ) {
-			Ks_Concierge_Embeddings::flush_matrix_cache();
+			Ks_Concierge_Embeddings::mark_index_changed();
 		}
 		return count( $rows );
 	}
@@ -1657,7 +1677,7 @@ class Ks_Concierge_Cache {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$restored = (int) $wpdb->query( "UPDATE {$table} SET status = 'active', consecutive_failures = 0 WHERE status = 'unreachable'" );
 		if ( $restored > 0 ) {
-			Ks_Concierge_Embeddings::flush_matrix_cache();
+			Ks_Concierge_Embeddings::mark_index_changed();
 		}
 		return $restored;
 	}

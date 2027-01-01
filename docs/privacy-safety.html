@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>プライバシー・安全 - Kashiwazaki SEO Concierge マニュアル</title>
+    <title>不正利用と個人情報 - Kashiwazaki SEO Concierge マニュアル</title>
     <link rel="stylesheet" href="css/style.css?v=1">
 </head>
 <body>
@@ -11,117 +11,185 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.4</span>
+            <span class="version">v1.0.5</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
+            <li class="section-label">はじめに</li>
             <li><a href="index.html">概要</a></li>
-            <li><a href="concepts.html">仕組みと用語</a></li>
-            <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="ai-settings.html">AI・モデル設定</a></li>
-            <li><a href="index-settings.html">インデックス（索引）</a></li>
-            <li><a href="display.html">表示カスタマイズ</a></li>
-            <li><a href="privacy-safety.html">プライバシー・安全</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li class="active"><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
             <li><a href="analytics.html">分析</a></li>
-            <li><a href="troubleshooting.html">トラブル・FAQ</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
     <main class="content">
-        <h1>プライバシー・安全</h1>
-
-        <p class="lead">「プライバシー・安全」タブには、想定外の高額請求や不正利用を防ぐための「安全装置」と、訪問者のプライバシーに関わる設定があります。公開前に必ず確認しましょう。</p>
-
-        <figure class="screenshot">
-            <img src="images/screenshots/05-privacy.png" alt="プライバシー・安全タブ" class="lightbox-trigger">
-            <figcaption>「プライバシー・安全」タブ。料金の上限と不正利用対策がまとまっています</figcaption>
-        </figure>
-
-        <h2>料金の上限（使いすぎ防止）</h2>
-        <p>AIは従量課金なので、アクセスが急増すると費用も増えます。上限を決めておけば、それ以上はAIを呼ばず「該当なし」案内に切り替わるため、安心して公開できます。</p>
+        <h1>不正利用と個人情報</h1>
+        <p class="lead">「プライバシー・安全」タブの②と③の部分です。いたずらを防ぎ、訪問者の個人情報を守ります。</p>
+        <figure class="screenshot"><img src="images/screenshots/21-privacy-map.png" alt="「プライバシー・安全」タブ。②が不正利用・個人情報の対策、③がスパム対策です。" class="lightbox-trigger" loading="lazy"><figcaption>「プライバシー・安全」タブ。②が不正利用・個人情報の対策、③がスパム対策です。</figcaption></figure>
+        <figure class="infographic"><img src="images/infographics/question-flow.png" alt="質問は、この順に確かめてから、AIに送られます。" class="lightbox-trigger" loading="lazy"><figcaption>質問は、この順に確かめてから、AIに送られます。</figcaption></figure>
+        <h2 id="rate">連投制限：回数</h2>
         <table>
-            <thead><tr><th style="width:34%;">項目</th><th>説明</th></tr></thead>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
             <tbody>
-                <tr><td>1日あたりのコスト上限（USD）</td><td>1日に使う金額の上限。超えるとその日はAIを呼ばなくなります。</td></tr>
-                <tr><td>1か月あたりのコスト上限（USD）</td><td>月単位の上限。月の予算に合わせて設定します。</td></tr>
-                <tr><td>トークン上限</td><td>カスタムプロバイダで単価が未設定のときの、課金の歯止めとして働く上限。</td></tr>
+                <tr><td>20</td><td>0以上の数。0は制限なし</td><td>保存した時から</td></tr>
             </tbody>
         </table>
-
-        <h2>不正利用・負荷対策</h2>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-rate_limit-help.png" alt="「連投制限：回数」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「連投制限：回数」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-rate_limit-input.png" alt="「連投制限：回数」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「連投制限：回数」の入力例。</figcaption></figure>
+        <h2 id="window">連投制限：時間（秒）</h2>
         <table>
-            <thead><tr><th style="width:34%;">項目</th><th>説明</th></tr></thead>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
             <tbody>
-                <tr><td>1日／1か月のリクエスト回数上限</td><td>質問できる回数の上限。いたずらや自動化による大量アクセスを抑えます。</td></tr>
-                <tr><td>1時間あたりの上限（自動計算）</td><td>設定項目ではなく、1日の上限から自動で決まります（1日の上限の6分の1）。1日ぶんの枠を短時間で使い切ってしまうのを防ぐための歯止めで、現在値はこのタブに表示されます。</td></tr>
-                <tr><td>レート制限（秒あたりの回数）</td><td>同じ訪問者が短時間に連続で質問するのを制限します（例: 60秒に20回まで）。</td></tr>
-                <tr><td>サイト全体の連投上限（自動計算）</td><td>設定項目ではなく、レート制限から自動で決まります（1訪問者あたりの上限の30倍）。多数のIPに分散した大量アクセスへの歯止めです。通常の利用で当たることはありません。</td></tr>
+                <tr><td>60</td><td>0以上の数。0は制限なし</td><td>保存した時から</td></tr>
             </tbody>
         </table>
-        <div class="callout callout-note">
-            <p>上限の判定は「1訪問者ごと → サイト全体」の順に行います。1人が大量に送っても、その分はその人の枠で止まるため、他の訪問者が巻き添えで使えなくなることはありません。</p>
-        </div>
-
-        <div class="callout callout-tip">
-            <p>はじめは控えめな上限（例: 1日 $5、1か月 $50）から始め、運用しながら「<a href="analytics.html">分析</a>」で実際の利用状況を見て調整するのがおすすめです。</p>
-        </div>
-
-        <h2>他サイトからの呼び出しをブロック</h2>
-        <p>チャットの送信先は<strong>同じサイトからの呼び出しだけを受け付けます</strong>。他サイトに勝手に埋め込まれてAI費用を消費されるのを防ぐためで、設定は不要です（通常のブラウザ表示は自動的に条件を満たします）。</p>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-rate_window-help.png" alt="「連投制限：時間（秒）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「連投制限：時間（秒）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-rate_window-input.png" alt="「連投制限：時間（秒）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「連投制限：時間（秒）」の入力例。</figcaption></figure>
+        <p>2つを合わせて使います。初めの設定は「60秒のあいだに20回まで」です。超えた人には、次の文が出ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/121-visitor-rate.png" alt="連投で止まったとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>連投で止まったとき。</figcaption></figure>
+        <p>サイト全体にも、1人分の30倍の上限が自動で付きます。たくさんの場所から一度に送られたときの歯止めです。</p>
+        <h2 id="length">質問の最大文字数</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>500</td><td>0以上の数。0は制限なし</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-max_question_len-help.png" alt="「質問の最大文字数」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「質問の最大文字数」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-max_question_len-input.png" alt="「質問の最大文字数」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「質問の最大文字数」の入力例。</figcaption></figure>
+        <p>長すぎる質問は、この文字数で切って使います。</p>
+        <h2 id="blocklist">禁止ワード（1行に1語）</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄</td><td>1行に1語</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-blocklist-help.png" alt="「禁止ワード（1行に1語）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「禁止ワード（1行に1語）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-blocklist-input.png" alt="「禁止ワード（1行に1語）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「禁止ワード（1行に1語）」の入力例。</figcaption></figure>
+        <p>書いた言葉が質問に入っていると、AIには送らず、次の文を返します。大文字と小文字は区別しません。</p>
+        <figure class="screenshot"><img src="images/screenshots/119-visitor-blocked.png" alt="禁止ワードが入っていたとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>禁止ワードが入っていたとき。</figcaption></figure>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 短い言葉を書くと、関係のない質問まで止まります。</p></div>
+        <h2 id="pii">個人情報が含まれた時の動作</h2>
+        <p>質問に、メールアドレス・電話番号・郵便番号が入っていたときの扱いです。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>伏字にして送信（完全ではありません）</td><td>2つから選びます</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-pii_mode-help.png" alt="「個人情報が含まれた時の動作」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「個人情報が含まれた時の動作」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-pii_mode-input.png" alt="「個人情報が含まれた時の動作」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「個人情報が含まれた時の動作」の入力例。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/131-privacy-pii-list.png" alt="選べる動作。" class="lightbox-trigger" loading="lazy"><figcaption>選べる動作。</figcaption></figure>
+        <table>
+            <thead><tr><th>選ぶもの</th><th>動き</th><th>向いているサイト</th></tr></thead>
+            <tbody>
+                <tr><td>伏字にして送信（完全ではありません）</td><td>その部分を隠して、AIに送ります</td><td>ふつうのサイト</td></tr>
+                <tr><td>送信せず定型文で応答（機微な業種に推奨）</td><td>AIに送らず、決まった文を返します</td><td>病院・法律・お金の相談など</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/120-visitor-pii.png" alt="「送信せず定型文で応答」のとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>「送信せず定型文で応答」のとき。</figcaption></figure>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 形で見分けているので、名前や住所の文などは見つけられません。</p></div>
+        <h2 id="retention">ログの保存日数</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>90</td><td>日数</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-log_retention_days-help.png" alt="「ログの保存日数」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「ログの保存日数」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-log_retention_days-input.png" alt="「ログの保存日数」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「ログの保存日数」の入力例。</figcaption></figure>
+        <p>質問と答えの履歴を残す日数です。過ぎた分は、自動で消えます。0にすると、日数では消えなくなります。件数にも上限があり、とても多くなったときは古いものから消えます。</p>
+        <h2 id="consent">送信前に同意を求める</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>無効</td><td>有効／無効</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-consent_required-help.png" alt="「送信前に同意を求める」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「送信前に同意を求める」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-consent_required-input.png" alt="「送信前に同意を求める」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「送信前に同意を求める」の入力例。</figcaption></figure>
+        <p>有効にすると、ページを開いてから最初の質問の前に、確認の窓が出ます。「OK」を押すまで、質問は送られません。ページを移ると、もう一度出ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/172-dialog-consent.png" alt="同意の確認。サービスの名前は、回答AIの設定に合わせて変わります。" class="lightbox-trigger" loading="lazy"><figcaption>同意の確認。サービスの名前は、回答AIの設定に合わせて変わります。</figcaption></figure>
+        <h2 id="ip">訪問者のIPアドレスとブラウザを履歴に記録する</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>有効</td><td>有効／無効</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-log_ip-help.png" alt="「訪問者のIPアドレスとブラウザを履歴に記録する」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「訪問者のIPアドレスとブラウザを履歴に記録する」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-log_ip-input.png" alt="無効にしたところ。" class="lightbox-trigger" loading="lazy"><figcaption>無効にしたところ。</figcaption></figure>
+        <p>いたずらをした相手を見分けるために使います。「分析」の履歴に出て、保存日数が過ぎると消えます。</p>
+        <div class="callout callout-warning"><p><strong>注意</strong> — IPアドレスは個人情報にあたることがあります。記録するときは、プライバシーポリシーに書いてください。要らなければ無効にします。</p></div>
+        <h2 id="cloudflare">Cloudflare 経由のサイト</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>無効</td><td>有効／無効</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-trust_cloudflare-help.png" alt="「Cloudflare 経由のサイト」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「Cloudflare 経由のサイト」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-trust_cloudflare-input.png" alt="「Cloudflare 経由のサイト」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「Cloudflare 経由のサイト」の入力例。</figcaption></figure>
+        <p>Cloudflare を使っているサイトだけ有効にします。有効にしないと、訪問者全員が同じ相手に見えて、連投制限がまとめてかかることがあります。</p>
+        <h2 id="proxy">信頼するプロキシ（上級者向け・1行に1つ・CIDR可）</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄</td><td>IPアドレスか範囲を1行に1つ</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-trusted_proxies-help.png" alt="「信頼するプロキシ（上級者向け・1行に1つ・CIDR可）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「信頼するプロキシ（上級者向け・1行に1つ・CIDR可）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-trusted_proxies-input.png" alt="「信頼するプロキシ（上級者向け・1行に1つ・CIDR可）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「信頼するプロキシ（上級者向け・1行に1つ・CIDR可）」の入力例。</figcaption></figure>
+        <p>サイトの前に、Cloudflare ではない中継のサーバーがあるときに、そのIPアドレスを書きます。分からなければ空欄のままにします。サーバーの会社や制作会社に聞いてください。</p>
+        <h2>ほかのサイトから使われるのを防ぐ</h2>
+        <p>チャットは、自分のサイトからの質問だけを受け付けます。設定は要りません。よそから送られてきたときは、次のお知らせが出ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/61-privacy-origin.png" alt="よそからの質問を断ったときのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>よそからの質問を断ったときのお知らせ。</figcaption></figure>
+        <p>自分のサイトなのに断られるときは、WordPress の「設定」→「一般」の「サイトアドレス」が、実際のURLと同じかを見てください（www のあり・なし、http と https）。</p>
+        <h2>プライバシーポリシーに書くこと</h2>
         <ul>
-            <li>拒否が発生すると、このタブに「どこからの呼び出しが拒否されたか」が表示されます。</li>
-            <li>別ドメインに正規に埋め込みたい場合は <code>ks_concierge_allowed_origins</code> フィルターで許可ドメインを追加します。</li>
+            <li>質問が、AIのサービス（OpenAI など）に送られること</li>
+            <li>質問と答えを記録することと、その日数</li>
+            <li>IPアドレスとブラウザを記録すること（有効にしているとき）</li>
         </ul>
-
-        <h2>プライバシー設定</h2>
-        <table>
-            <thead><tr><th style="width:34%;">項目</th><th>説明</th></tr></thead>
-            <tbody>
-                <tr><td>同意の要求</td><td>オンにすると、質問がAIに送信されることへの同意を訪問者に求めてから送信します。</td></tr>
-                <tr><td>ログの保存日数</td><td>質問・回答の履歴を何日保存するか。過ぎたものは自動で削除されます。</td></tr>
-            </tbody>
-        </table>
-
-        <h2>スパム対策：IP・ブラウザの記録</h2>
-        <p>いたずらやスパムの特定用に、質問の履歴へ<strong>訪問者のIPアドレスとブラウザ（ユーザーエージェント）を記録</strong>できます（既定でオン）。記録した内容は「ログの保存日数」を過ぎると自動的に削除され、「分析」タブの履歴に表示されます。<strong>IPアドレスは個人情報にあたる</strong>ため、プライバシーポリシーへの記載をご検討ください。記録が不要なら、この設定をオフにしてください。</p>
-        <table>
-            <thead><tr><th style="width:34%;">項目</th><th>説明</th></tr></thead>
-            <tbody>
-                <tr><td>IP・ブラウザを記録する</td><td>オンにすると、質問ログに訪問者のIPアドレスとブラウザを保存します（既定オン）。</td></tr>
-                <tr><td>Cloudflare 経由のサイト</td><td>サイトをCloudflareに通している場合にオン。Cloudflare 経由のときだけ本当の訪問者IPを採用するため、IPの記録も連投制限も訪問者単位で正しく機能します。使っていなければオフのままにします。</td></tr>
-                <tr><td>信頼するプロキシ（上級者向け）</td><td>Cloudflare 以外のリバースプロキシ／ロードバランサ経由の場合に、その送信元IP/CIDR（例：<code>10.0.0.0/8</code>）を記入します。分からなければ空欄で構いません。</td></tr>
-            </tbody>
-        </table>
-
-        <h2>このプラグインが保存・保護するデータ</h2>
-        <table>
-            <thead><tr><th>データ</th><th>どこに／どう扱うか</th></tr></thead>
-            <tbody>
-                <tr><td>APIキー</td><td>暗号化して保存。<strong>フロント（訪問者側）には絶対に出力しません。</strong>他社のAIへ別社のキーが送られることもありません。</td></tr>
-                <tr><td>ページの索引・埋め込み</td><td>サイト内に保存（検索用の数値データ）。サイトの公開コンテンツから作られます。</td></tr>
-                <tr><td>質問・回答の履歴</td><td>分析用にサイト内へ保存。保存日数を過ぎると自動削除。個人情報はベストエフォートでマスク処理されます。</td></tr>
-                <tr><td>訪問者の個人情報</td><td>ログは匿名（セッションのハッシュ）で扱い、メールアドレス等とは結びつけません。ただし<strong>スパム対策を有効にしている場合は、IPアドレスとブラウザを記録します</strong>（保存日数の経過で自動削除）。不要な場合はオフにできます。</td></tr>
-            </tbody>
-        </table>
-        <div class="callout callout-note">
-            <p>質問は回答生成のためAIサービス（例: OpenAI）に送信されます。プライバシーポリシーに「サイト内検索のためAIに質問を送信する場合がある」旨を記載しておくと親切です。WordPress標準の「プライバシー」機能（データのエクスポート／消去）にも対応しています。</p>
-        </div>
-        <div class="callout callout-warning">
-            <p>コスト上限・回数上限に達すると、チャットは新しいAI回答を作らず「該当なし」案内に切り替わります。これは故障ではなく安全装置です。継続して使うには、上限の引き上げか、翌日／翌月のリセットを待ってください。</p>
-        </div>
+        <figure class="screenshot"><img src="images/screenshots/133-privacy-guide.png" alt="WordPress の「ポリシーガイド」に出る説明文。英語なので、日本語に直して使ってください。" class="lightbox-trigger" loading="lazy"><figcaption>WordPress の「ポリシーガイド」に出る説明文。英語なので、日本語に直して使ってください。</figcaption></figure>
+        <p>WordPress の「ツール」の「個人データのエクスポート」「個人データの消去」にも対応しています。履歴はメールアドレスと結び付いていないので、特定の人の分だけを取り出すことはできません。</p>
 
         <nav class="page-nav">
-            <a href="display.html" class="prev">&laquo; 表示カスタマイズ</a>
-            <a href="analytics.html" class="next">分析 &raquo;</a>
+            <a href="cost.html">&laquo; 料金の上限</a>
+            <a href="analytics.html">分析 &raquo;</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.4</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
         </footer>
     </main>
-
     <div class="lightbox"></div>
-
     <script src="js/manual.js?v=1"></script>
 </body>
 </html>

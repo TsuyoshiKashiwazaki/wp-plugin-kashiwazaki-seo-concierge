@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APIキーの用意 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li class="active"><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>APIキーの用意</h1>
+        <p class="lead">APIキーは、AIのサービスを使うための鍵です。サービスの会社の画面で、自分で発行します。</p>
+        <figure class="infographic"><img src="images/infographics/api-key.png" alt="キーは、保存したあと画面には出ません。" class="lightbox-trigger" loading="lazy"><figcaption>キーは、保存したあと画面には出ません。</figcaption></figure>
+        <h2>どのサービスのキーが要るか</h2>
+        <table>
+            <thead><tr><th>使い方</th><th>要るキー</th></tr></thead>
+            <tbody>
+                <tr><td>検索AIも回答AIも OpenAI（おすすめ）</td><td>OpenAI のキー1つ（2つの欄に同じものを入れます）</td></tr>
+                <tr><td>回答AIだけ GLM (Z.AI)</td><td>OpenAI のキーと、Z.AI のキー</td></tr>
+                <tr><td>回答AIだけ Ollama Cloud</td><td>OpenAI のキーと、Ollama のキー</td></tr>
+            </tbody>
+        </table>
+        <p>検索AIには、GLM と Ollama Cloud は使えません。</p>
+        <figure class="screenshot"><img src="images/screenshots/45-ai-embed-services.png" alt="検索AIで選べるサービス。" class="lightbox-trigger" loading="lazy"><figcaption>検索AIで選べるサービス。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/46-ai-chat-services.png" alt="回答AIで選べるサービス。" class="lightbox-trigger" loading="lazy"><figcaption>回答AIで選べるサービス。</figcaption></figure>
+        <h2>OpenAI のキーを作る</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI の API の画面</a> を開いて、ログインします。ChatGPT の有料プランとは別の契約です。</p></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>支払いの方法を登録します。残高が無いと、キーがあっても動きません。</p></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>新しいシークレットキーを作り、出てきた文字をコピーします。キーは作ったときに一度しか表示されません。</p></div></div>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 画面の名前や場所は、OpenAI の都合で変わることがあります。</p></div>
+        <p>GLM は <a href="https://z.ai/manage-apikey/apikey-list" target="_blank" rel="noopener">Z.AI の画面</a>、Ollama Cloud は <a href="https://ollama.com/settings/keys" target="_blank" rel="noopener">Ollama の設定画面</a> で作ります。</p>
+        <h2>キーを入れる</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「AI・モデル」タブを開き、使うサービスを選びます。</p></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>「APIキー」の欄に貼り付けます。前後に空白が入らないようにしてください。</p>        <figure class="screenshot"><img src="images/screenshots/41-ai-key-typed.png" alt="貼り付けたところ。" class="lightbox-trigger" loading="lazy"><figcaption>貼り付けたところ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>「設定を保存」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/40-ai-key-saved.png" alt="保存すると ******** と出ます。キーの文字は、二度と表示されません。" class="lightbox-trigger" loading="lazy"><figcaption>保存すると <code style="overflow-wrap:anywhere">********</code> と出ます。キーの文字は、二度と表示されません。</figcaption></figure></div></div>
+        <h2>知っておくこと</h2>
+        <ul>
+            <li>キーは暗号にして保存します。訪問者の画面には出ません。</li>
+            <li>キーはサービスごとに保存します。サービスを切り替えて戻しても、前のキーは残っています。</li>
+            <li>キーを変えたいときは、新しいキーを貼り付けて保存します。欄を空のまま保存しても、キーは消えません。</li>
+            <li>キーが外に漏れたかもしれないときは、すぐにサービスの画面でそのキーを無効にして、新しく作り直してください。</li>
+        </ul>
+        <h2>キーが合っているか確かめる</h2>
+        <p>「モデル一覧を取得」を押します。一覧が出れば、キーは使えています。</p>
+        <figure class="screenshot"><img src="images/screenshots/43-ai-chat-fetched.png" alt="一覧を取得できたところ。件数が出ます。" class="lightbox-trigger" loading="lazy"><figcaption>一覧を取得できたところ。件数が出ます。</figcaption></figure>
+        <p>キーが違うと、実際に使ったときに次のお知らせが出ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/56-ai-err-key.png" alt="キーが違うときのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>キーが違うときのお知らせ。</figcaption></figure>
+
+        <nav class="page-nav">
+            <a href="setup.html">&laquo; 導入の手順</a>
+            <a href="checklist.html">公開前の確認 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

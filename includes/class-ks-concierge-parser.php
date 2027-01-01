@@ -16,11 +16,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Ks_Concierge_Parser {
 
 	/**
-	 * Longest summary kept for a page, in characters. Applies to the excerpt
-	 * built from a page body and to a description read from llms.txt alike,
-	 * because both end up as the embedding input.
+	 * Longest description kept from an llms.txt line, in characters.
 	 */
 	const SUMMARY_MAX_CHARS = 300;
+
+	/**
+	 * Longest text kept for a page this plugin fetched itself, in characters.
+	 *
+	 * Longer than an llms.txt description because it has to carry the facts a
+	 * visitor asks about (a price, a size limit, opening hours), and those sit in
+	 * the body, after whatever the page opens with.
+	 */
+	const PAGE_TEXT_MAX_CHARS = 600;
 
 	/**
 	 * Upper bound for any single external fetch, in bytes.
@@ -76,6 +83,30 @@ class Ks_Concierge_Parser {
 			return mb_substr( $text, 0, self::SUMMARY_MAX_CHARS );
 		}
 		return substr( $text, 0, self::SUMMARY_MAX_CHARS );
+	}
+
+	/**
+	 * Shorten page text without leaving a half-finished statement at the end.
+	 *
+	 * The result is read by the answer AI as fact. Cutting at an exact character
+	 * count can turn "2,000円" into "2,0", so the text ends at the last complete
+	 * sentence when there is one in the second half, and is marked as cut short
+	 * otherwise.
+	 *
+	 * @param string $text Text.
+	 * @param int    $max  Longest result, in characters (the mark not included).
+	 * @return string
+	 */
+	public static function shorten( $text, $max ) {
+		$text = trim( (string) $text );
+		if ( mb_strlen( $text ) <= $max ) {
+			return $text;
+		}
+		$cut = mb_substr( $text, 0, $max );
+		if ( preg_match( '/^.*(?:[。！？]|[.!?](?=\s))/us', $cut, $m ) && mb_strlen( $m[0] ) >= $max / 2 ) {
+			return $m[0];
+		}
+		return rtrim( $cut ) . '…';
 	}
 
 	/**
@@ -271,17 +302,47 @@ class Ks_Concierge_Parser {
 		if ( preg_match( '/<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\']/is', $html, $m ) ) {
 			$summary = wp_strip_all_tags( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ) );
 		}
-		if ( '' === $summary ) {
-			$summary = $this->extract_text_excerpt( $html );
+		// The description alone is not enough: it is written to attract a click and
+		// rarely states the price or the limit a visitor asks about. Keep it in
+		// front, since it is the best short account of the page, and follow it with
+		// the body unless the body already contains it.
+		$summary = trim( $summary );
+		$excerpt = $this->extract_text_excerpt( $html );
+		if ( '' === $summary || false !== strpos( $excerpt, $summary ) ) {
+			$summary = $excerpt;
+		} elseif ( '' !== $excerpt ) {
+			$summary .= ' ' . $excerpt;
 		}
 		return array(
 			'title'   => trim( $title ),
-			'summary' => trim( $summary ),
+			'summary' => self::shorten( $summary, self::PAGE_TEXT_MAX_CHARS ),
 		);
 	}
 
 	/**
-	 * Build a short plain-text excerpt from page HTML body.
+	 * Cut out the part of a page between an element's first opening tag and its
+	 * last closing tag.
+	 *
+	 * @param string $html Page HTML.
+	 * @param string $tag  Element name.
+	 * @return string Inner HTML, or '' when the element is not there.
+	 */
+	protected function element_region( $html, $tag ) {
+		if ( ! preg_match( '/<' . $tag . '\b[^>]*>/i', $html, $m, PREG_OFFSET_CAPTURE ) ) {
+			return '';
+		}
+		$start = $m[0][1] + strlen( $m[0][0] );
+		$end   = strripos( $html, '</' . $tag );
+		// A fetch cut off at the size cap has no closing tag: take what is there.
+		return ( false !== $end && $end > $start ) ? substr( $html, $start, $end - $start ) : substr( $html, $start );
+	}
+
+	/**
+	 * Build a short plain-text excerpt of what a page says.
+	 *
+	 * Reads the main content rather than the whole document: taken from the top,
+	 * the excerpt was spent on the <title>, the site name and the menu, which are
+	 * the same on every page, before reaching a single sentence of the page.
 	 *
 	 * @param string $html Page HTML.
 	 * @return string
@@ -301,19 +362,50 @@ class Ks_Concierge_Parser {
 		if ( null === $stripped ) {
 			return '';
 		}
-		$text = wp_strip_all_tags( $stripped );
-		$collapsed = preg_replace( '/\s+/u', ' ', $text );
-		if ( null === $collapsed ) {
-			// Not valid UTF-8 even after normalisation: treat as unusable.
-			return '';
+		// Not shown to the reader: a "please enable JavaScript" line, unused
+		// markup, the names of icons. A <form> stays, because some sites wrap the
+		// whole page in one.
+		foreach ( array( 'noscript', 'template', 'svg' ) as $hidden_tag ) {
+			$without  = preg_replace( '/<' . $hidden_tag . '\b[^>]*>.*?<\/' . $hidden_tag . '>/is', ' ', $stripped );
+			$stripped = ( null === $without ) ? $stripped : $without;
 		}
-		$text = trim( $collapsed );
-		if ( function_exists( 'mb_substr' ) ) {
-			$text = mb_substr( $text, 0, self::SUMMARY_MAX_CHARS );
-		} else {
-			$text = substr( $text, 0, 300 );
+		// Inside <main> or <article> an <aside> is usually a note belonging to the
+		// text; outside them it is the sidebar. The <header> there repeats the page
+		// title, which is stored separately.
+		$regions = array(
+			'main'    => array( 'nav', 'header', 'footer' ),
+			'article' => array( 'nav', 'header', 'footer' ),
+			'body'    => array( 'nav', 'header', 'footer', 'aside' ),
+		);
+		foreach ( $regions as $tag => $chrome ) {
+			$region = $this->element_region( $stripped, $tag );
+			foreach ( $chrome as $chrome_tag ) {
+				$without = preg_replace( '/<' . $chrome_tag . '\b[^>]*>.*?<\/' . $chrome_tag . '>/is', ' ', $region );
+				$region  = ( null === $without ) ? $region : $without;
+			}
+			$text = self::plain_text( $region );
+			if ( '' !== $text ) {
+				return self::shorten( $text, self::PAGE_TEXT_MAX_CHARS );
+			}
 		}
-		return $text;
+		// No recognisable structure, or everything sat in the parts left out.
+		return self::shorten( self::plain_text( $stripped ), self::PAGE_TEXT_MAX_CHARS );
+	}
+
+	/**
+	 * Turn an HTML fragment into one line of readable text.
+	 *
+	 * @param string $html HTML fragment.
+	 * @return string '' when the bytes are not valid UTF-8 even after normalisation.
+	 */
+	protected static function plain_text( $html ) {
+		// Tags are removed without leaving a gap, so neighbouring blocks and table
+		// cells would run together ("2,000円10キロまで").
+		$spaced = preg_replace( '/<(?:br|hr|\/(?:p|div|li|dt|dd|h[1-6]|tr|td|th|caption|section|article|blockquote|figcaption|pre|title|option))\b[^>]*>/i', ' $0', (string) $html );
+		// Entities are decoded after the tags are gone: the other way round, an
+		// escaped "&lt;b&gt;" would turn into a tag and be removed with its text.
+		$text = html_entity_decode( wp_strip_all_tags( null === $spaced ? $html : $spaced ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
 	}
 
 	/**

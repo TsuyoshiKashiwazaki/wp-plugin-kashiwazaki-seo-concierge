@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用語集 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li class="active"><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>用語集</h1>
+        <p class="lead">管理画面とこのマニュアルに出てくる言葉の意味です。</p>
+        <h2>AIの言葉</h2>
+        <table>
+            <thead><tr><th>言葉</th><th>意味</th></tr></thead>
+            <tbody>
+                <tr><td>検索AI</td><td>質問に関係するページを探すAI</td></tr>
+                <tr><td>回答AI</td><td>見つかったページから、答えの文を作るAI</td></tr>
+                <tr><td>モデル</td><td>AIの種類の名前。gpt-6-luna など</td></tr>
+                <tr><td>サービス（プロバイダ）</td><td>AIを提供している会社や仕組み。OpenAI など</td></tr>
+                <tr><td>APIキー</td><td>AIのサービスを使うための鍵</td></tr>
+                <tr><td>接続先URL</td><td>AIのサービスに質問を送る先のURL</td></tr>
+                <tr><td>OpenAI互換</td><td>OpenAI と同じ形でやり取りできること</td></tr>
+                <tr><td>トークン</td><td>AIが文章を数える単位。料金のもとになります</td></tr>
+                <tr><td>埋め込み（ベクトル）</td><td>文章を、意味を表す数字の並びに変えたもの</td></tr>
+                <tr><td>次元数</td><td>その数字の並びの長さ</td></tr>
+                <tr><td>指示文</td><td>AIに答え方を伝える文</td></tr>
+                <tr><td>出力形式</td><td>AIが答えを返すときの形</td></tr>
+            </tbody>
+        </table>
+        <h2>索引の言葉</h2>
+        <table>
+            <thead><tr><th>言葉</th><th>意味</th></tr></thead>
+            <tbody>
+                <tr><td>索引（インデックス）</td><td>ページを、探しやすい形にして保存したもの</td></tr>
+                <tr><td>再構築</td><td>ページを読み直して、索引を新しくすること</td></tr>
+                <tr><td>サイトマップ</td><td>サイトのページの一覧のファイル</td></tr>
+                <tr><td>llms.txt</td><td>AI向けに、主なページを並べたファイル</td></tr>
+                <tr><td>検索対象</td><td>答えに使えるページ</td></tr>
+                <tr><td>除外</td><td>答えに使わないように外したページ</td></tr>
+                <tr><td>リンク切れ</td><td>開けなくなったページ</td></tr>
+                <tr><td>到達性</td><td>ページが開けるかどうか</td></tr>
+                <tr><td>説明文</td><td>検索結果などに出る、ページの短い紹介文</td></tr>
+                <tr><td>UTC</td><td>世界の標準の時刻。日本時間は、これより9時間進んでいます</td></tr>
+            </tbody>
+        </table>
+        <h2>チャットと記録の言葉</h2>
+        <table>
+            <thead><tr><th>言葉</th><th>意味</th></tr></thead>
+            <tbody>
+                <tr><td>ウィジェット</td><td>サイトに出る、チャットのボタンと画面</td></tr>
+                <tr><td>score（スコア）</td><td>質問とページの近さ。大きいほど近い</td></tr>
+                <tr><td>回答／未ヒット</td><td>合うページがあったか、無かったか</td></tr>
+                <tr><td>コンテンツギャップ</td><td>聞かれているのに、サイトに書いていないこと</td></tr>
+                <tr><td>fallback（フォールバック）</td><td>合うページが無いときや、AIが使えないときの代わりの返事</td></tr>
+                <tr><td>管理者テスト</td><td>管理者としてログインしている人の質問</td></tr>
+                <tr><td>サンドボックス</td><td>公開の前に、管理画面の中で試す場所</td></tr>
+                <tr><td>伏字</td><td>見えないように、別の文字に置きかえること</td></tr>
+                <tr><td>IPアドレス</td><td>インターネットの上の住所のような番号</td></tr>
+                <tr><td>プロキシ</td><td>訪問者とサイトの間に入る中継のサーバー</td></tr>
+                <tr><td>CIDR</td><td>IPアドレスの範囲の書き方。10.0.0.0/8 など</td></tr>
+                <tr><td>キャッシュ</td><td>早く表示するために取ってある、ページの控え</td></tr>
+                <tr><td>GA4</td><td>Googleアナリティクス4。サイトの使われ方を数える道具</td></tr>
+            </tbody>
+        </table>
+
+        <nav class="page-nav">
+            <a href="faq.html">&laquo; よくある質問</a>
+            <span></span>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

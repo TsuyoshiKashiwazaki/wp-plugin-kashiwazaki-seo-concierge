@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自動更新と対象ページ - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li class="active"><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>自動更新と対象ページ</h1>
+        <p class="lead">「インデックス」タブの「設定」の部分です。索引を新しくする間隔と、外すページ・優先するページを決めます。</p>
+        <figure class="screenshot"><img src="images/screenshots/20-index-full.png" alt="「インデックス」タブ。" class="lightbox-trigger" loading="lazy"><figcaption>「インデックス」タブ。</figcaption></figure>
+        <h2 id="interval">自動更新の間隔</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>毎日</td><td>毎時／1日2回／毎日／毎週</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-index-reindex_interval-help.png" alt="「自動更新の間隔」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「自動更新の間隔」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/80-index-intervals.png" alt="選べる間隔。" class="lightbox-trigger" loading="lazy"><figcaption>選べる間隔。</figcaption></figure>
+        <table>
+            <thead><tr><th>選ぶもの</th><th>向いているサイト</th></tr></thead>
+            <tbody>
+                <tr><td>毎時</td><td>ニュースなど、1日に何度も更新するサイト</td></tr>
+                <tr><td>1日2回</td><td>毎日更新するサイト</td></tr>
+                <tr><td>毎日</td><td>ふつうのサイト</td></tr>
+                <tr><td>毎週</td><td>あまり更新しないサイト</td></tr>
+            </tbody>
+        </table>
+        <div class="callout callout-note"><p><strong>補足</strong> — 自動更新は、サイトに人が来たときに動きます。アクセスがとても少ないサイトでは、遅れることがあります。急ぐときは「今すぐ再構築」を押してください。</p></div>
+        <h2 id="exclude">検索から除外するURL</h2>
+        <p>答えに使いたくないページを外します。URLの一部を、1行に1つ書きます。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄</td><td>URLの一部を1行に1つ</td><td>保存した時から（作り直しは要りません）</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-index-exclude_rules-help.png" alt="「検索から除外するURL」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「検索から除外するURL」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-index-exclude_rules-input.png" alt="「検索から除外するURL」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「検索から除外するURL」の入力例。</figcaption></figure>
+        <figure class="infographic"><img src="images/infographics/rules.png" alt="除外と優先のはたらき。" class="lightbox-trigger" loading="lazy"><figcaption>除外と優先のはたらき。</figcaption></figure>
+        <table>
+            <thead><tr><th>書く文字</th><th>外れるページ</th></tr></thead>
+            <tbody>
+                <tr><td>/tag/</td><td>タグの一覧</td></tr>
+                <tr><td>/category/</td><td>カテゴリーの一覧</td></tr>
+                <tr><td>/author/</td><td>書いた人の一覧</td></tr>
+                <tr><td>/privacy</td><td>URLに「/privacy」を含むページ</td></tr>
+            </tbody>
+        </table>
+        <h3>使う前と使った後</h3>
+        <figure class="screenshot"><img src="images/screenshots/81-index-count-before.png" alt="使う前。検索対象は16、除外は0です。" class="lightbox-trigger" loading="lazy"><figcaption>使う前。検索対象は16、除外は0です。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/82-index-count-after.png" alt="/category/ と /blog- を書いて保存した後。検索対象が12に減り、除外が4になりました。" class="lightbox-trigger" loading="lazy"><figcaption><code style="overflow-wrap:anywhere">/category/</code> と <code style="overflow-wrap:anywhere">/blog-</code> を書いて保存した後。検索対象が12に減り、除外が4になりました。</figcaption></figure>
+        <p>行を消して保存すると、ページは対象に戻ります。索引のデータは残っているので、作り直しの料金はかかりません。</p>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 短い文字を書くと、思ったより多くのページが外れます。保存したら、件数の変わり方を必ず見てください。</p></div>
+        <h2 id="priority">優先して表示するURL</h2>
+        <p>大事なページを登録します。URLの一部を、1行に1つ書きます。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄</td><td>URLの一部を1行に1つ</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-index-priority_rules-help.png" alt="「優先して表示するURL」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「優先して表示するURL」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-index-priority_rules-input.png" alt="「優先して表示するURL」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「優先して表示するURL」の入力例。</figcaption></figure>
+        <p>はたらきは2つあります。</p>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>質問との近さが同じだったとき、登録したページを先に出します。近さの数字そのものは変わりません。</p></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>合うページが見つからないときやAIが使えないときの、代わりの案内に使います。</p>        <figure class="screenshot"><img src="images/screenshots/84-visitor-fallback.png" alt="代わりの案内の例。登録した3ページが出ています。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>代わりの案内の例。登録した3ページが出ています。</figcaption></figure></div></div>
+        <figure class="screenshot"><img src="images/screenshots/83-index-priority-saved.png" alt="保存すると、当てはまるページの数が出ます。" class="lightbox-trigger" loading="lazy"><figcaption>保存すると、当てはまるページの数が出ます。</figcaption></figure>
+        <div class="callout callout-tip"><p><strong>おすすめ</strong> — 料金・お問い合わせ・よくある質問のページを登録しておくと、答えられないときも訪問者が迷いません。</p></div>
+        <h2 id="reach">リンク到達性チェック</h2>
+        <p>開けなくなったページを、自動で答えの候補から外します。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>有効</td><td>有効／無効</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-index-reachability_check-help.png" alt="「リンク到達性チェック」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「リンク到達性チェック」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-index-reachability_check-input.png" alt="「リンク到達性チェック」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「リンク到達性チェック」の入力例。</figcaption></figure>
+        <table>
+            <thead><tr><th>状態</th><th>外れるとき</th></tr></thead>
+            <tbody>
+                <tr><td>404・410（ページが無い）</td><td>1回で外れます</td></tr>
+                <tr><td>403・500・時間切れなど</td><td>2回続けて失敗したら外れます</td></tr>
+            </tbody>
+        </table>
+        <p>直ったページは、自動で戻ります。無効にすると、確認で外れていたページは、すべて対象に戻ります。</p>
+        <h2 id="parked">取り込めないページ</h2>
+        <p>画像やPDFのURLがサイトマップに入っていると、ページではないので対象から外れます。タイトルも説明文も取れないページも同じです。</p>
+        <p>3回続けて取り込めなかったページは、約1週間お休みにします。すぐ試し直したいときは「今すぐ再構築」を押してください。何度も出るURLは「検索から除外するURL」に書くと、ずっと外せます。</p>
+
+        <nav class="page-nav">
+            <a href="index-settings.html">&laquo; 索引を作る・直す</a>
+            <a href="display.html">チャットの見た目 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

@@ -46,6 +46,28 @@ class Ks_Concierge_Query {
 	const RECENCY_POOL_MAX = 60;
 
 	/**
+	 * How many of the best candidates are sent to the answer AI with their full
+	 * text, and how many characters the others get.
+	 *
+	 * The answer is nearly always in the first few pages, so those go out whole.
+	 * Sending every page whole would triple the size of each question, which a
+	 * site on a token-capped plan pays for in questions per day.
+	 */
+	const FULL_TEXT_CANDIDATES = 3;
+	const SHORT_TEXT_CHARS     = 120;
+
+	/**
+	 * Index version the current question is being answered from.
+	 *
+	 * Read once at the start. An answer that takes a few seconds can overlap a
+	 * rebuild; filed under the version in force when it is stored, it would be
+	 * served for a day as if it had been written from the new pages.
+	 *
+	 * @var int
+	 */
+	protected $index_version = 0;
+
+	/**
 	 * Cache helper.
 	 *
 	 * @var Ks_Concierge_Cache
@@ -69,6 +91,9 @@ class Ks_Concierge_Query {
 	 */
 	public function answer( $question, $session_hash, $consent = true ) {
 		$lang = $this->detect_lang( $question );
+
+		$this->index_version = Ks_Concierge_Embeddings::index_version();
+
 		// The admin sandbox exists to try the current settings, so it must not
 		// read or write the shared answer cache: reading would show yesterday's
 		// answer instead of the effect of a change, and writing would push an
@@ -232,14 +257,19 @@ class Ks_Concierge_Query {
 	protected function compose_answer( $question, array $pages, $lang ) {
 		$urls  = array();
 		$lines = array();
-		foreach ( $pages as $page ) {
+		foreach ( array_values( $pages ) as $position => $page ) {
 			$urls[] = $page->url;
 			// Candidates used to carry no date at all. Retrieval ranks by semantic
 			// similarity alone, so a series of near identical monthly pages reaches
 			// the model as interchangeable and "the latest report" is answered with
 			// whichever one happens to score highest. The last modified date is the
 			// only signal that tells them apart.
-			$lines[] = '- ' . $page->title . $this->lastmod_tag( $page ) . ' (' . $page->url . '): ' . wp_trim_words( (string) $page->summary, 40, '' );
+			//
+			// Measured in characters, not with wp_trim_words(): that counts words in
+			// some languages and single characters in others, Japanese among them,
+			// so the same "40" that kept two sentences of English kept half a title.
+			$chars   = ( $position < self::FULL_TEXT_CANDIDATES ) ? Ks_Concierge_Parser::PAGE_TEXT_MAX_CHARS : self::SHORT_TEXT_CHARS;
+			$lines[] = '- ' . $page->title . $this->lastmod_tag( $page ) . ' (' . $page->url . '): ' . Ks_Concierge_Parser::shorten( (string) $page->summary, $chars );
 		}
 
 		$schema = array(
@@ -617,16 +647,17 @@ class Ks_Concierge_Query {
 	}
 
 	/**
-	 * Cache key hash for a question, bound to the full answer signature so no
-	 * configuration change can leave stale answers in circulation.
+	 * Cache key hash for a question, bound to the full answer signature and the
+	 * index version, so neither a configuration change nor a page added, edited or
+	 * removed can leave stale answers in circulation.
 	 *
 	 * @param string $question Question.
 	 * @return string
 	 */
 	protected function cache_hash( $question ) {
 		$sig   = $this->answer_signature();
-		$model = (string) Ks_Concierge_Settings::get( 'chat_model', 'gpt-4o-mini' );
-		return hash( 'sha256', $this->normalize_question( $question ) . '|' . $sig . '|' . $model );
+		$model = (string) Ks_Concierge_Settings::get( 'chat_model', Ks_Concierge_Settings::DEFAULT_CHAT_MODEL );
+		return hash( 'sha256', $this->normalize_question( $question ) . '|' . $sig . '|' . $model . '|' . $this->index_version );
 	}
 
 	/**

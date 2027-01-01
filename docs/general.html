@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一般タブ - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li class="active"><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>一般タブ</h1>
+        <p class="lead">チャットに「どのページを読ませるか」を決めるタブです。ここに入れたページの一覧から、索引を作ります。</p>
+        <figure class="screenshot"><img src="images/screenshots/21-general-map.png" alt="「一般」タブ。" class="lightbox-trigger" loading="lazy"><figcaption>「一般」タブ。</figcaption></figure>
+        <table>
+            <thead><tr><th>番号</th><th>項目</th><th>役目</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td>タブ</td><td>画面を切り替えます。保存していない入力は、切り替えると消えます</td></tr>
+                <tr><td>2</td><td>サイトマップのURL</td><td>読み込むページの一覧</td></tr>
+                <tr><td>3</td><td>llms.txt のURL（任意）</td><td>AI向けのページ一覧（あれば）</td></tr>
+                <tr><td>4</td><td>llms.txt も読み込む</td><td>3を使うかどうか</td></tr>
+                <tr><td>5</td><td>設定を保存</td><td>このタブの内容を保存します</td></tr>
+            </tbody>
+        </table>
+        <h2 id="sitemap">サイトマップのURL</h2>
+        <p>サイトのページの一覧が書かれたファイルのURLです。ここに載っているページが、チャットの対象になります。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄</td><td>https:// から始まるURL</td><td>「インデックス」タブの「今すぐ再構築」か、次の自動更新から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-general-sitemap_url-help.png" alt="「サイトマップのURL」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「サイトマップのURL」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-general-sitemap_url-input.png" alt="「サイトマップのURL」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「サイトマップのURL」の入力例。</figcaption></figure>
+        <h3>URLの調べ方</h3>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>ブラウザで <code style="overflow-wrap:anywhere">https://あなたのサイト/wp-sitemap.xml</code> を開きます。次のような画面が出れば、そのURLが使えます。</p>        <figure class="screenshot"><img src="images/screenshots/07-general-sitemap-index.png" alt="WordPress のサイトマップ。中に、さらに小さい一覧へのリンクが並びます。" class="lightbox-trigger" loading="lazy"><figcaption>WordPress のサイトマップ。中に、さらに小さい一覧へのリンクが並びます。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>リンクを開くと、ページのURLが並んでいます。ここに載っているページが読み込まれます。</p>        <figure class="screenshot"><img src="images/screenshots/08-general-sitemap-pages.png" alt="固定ページの一覧。" class="lightbox-trigger" loading="lazy"><figcaption>固定ページの一覧。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>開けないときは、SEO用のプラグインが別のURLで出していることがあります。そのプラグインの設定画面で、サイトマップのURLを確かめてください。</p></div></div>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 空欄のままだと、読み込むページが無いので、索引は作られません（llms.txt だけを使うときは空欄でもかまいません）。</p></div>
+        <h2 id="llms-url">llms.txt のURL（任意）</h2>
+        <p>llms.txt は、AI向けにサイトの主なページを並べたテキストのファイルです。無ければ空欄のままで問題ありません。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄</td><td>https:// から始まるURL</td><td>次に索引を作ったとき</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-general-llms_txt_url-help.png" alt="「llms.txt のURL（任意）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「llms.txt のURL（任意）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-general-llms_txt_url-input.png" alt="「llms.txt のURL（任意）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「llms.txt のURL（任意）」の入力例。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/09-general-llms.png" alt="llms.txt の例。- [題名](URL): 説明 の形で、1行に1ページを書きます。" class="lightbox-trigger" loading="lazy"><figcaption>llms.txt の例。<code style="overflow-wrap:anywhere">- [題名](URL): 説明</code> の形で、1行に1ページを書きます。</figcaption></figure>
+        <ul>
+            <li>説明は300文字までが使われます。説明の無い行は、ページの本文を読んで補います。</li>
+            <li>サイトマップと両方に載っているページは、1つのページとして扱います。</li>
+        </ul>
+        <h2 id="llms-on">llms.txt も読み込む</h2>
+        <p>上の llms.txt を使うかどうかです。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>有効</td><td>有効／無効</td><td>次に索引を作ったとき</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-general-llms_txt_enabled-help.png" alt="「llms.txt も読み込む」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「llms.txt も読み込む」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-general-llms_txt_enabled-input.png" alt="「llms.txt も読み込む」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「llms.txt も読み込む」の入力例。</figcaption></figure>
+        <table>
+            <thead><tr><th>選び方</th><th>結果</th></tr></thead>
+            <tbody>
+                <tr><td>有効で、URLも入れてある</td><td>サイトマップと llms.txt の両方から読み込みます</td></tr>
+                <tr><td>有効で、URLは空欄</td><td>サイトマップだけを読み込みます（そのままで問題ありません）</td></tr>
+                <tr><td>無効</td><td>llms.txt は使いません</td></tr>
+            </tbody>
+        </table>
+        <h2>保存したあとにすること</h2>
+        <p>URLを変えたら、「インデックス」タブの「今すぐ再構築」を押してください。</p>
+        <figure class="screenshot"><img src="images/screenshots/54-saved.png" alt="保存できたときのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>保存できたときのお知らせ。</figcaption></figure>
+
+        <nav class="page-nav">
+            <a href="checklist.html">&laquo; 公開前の確認</a>
+            <a href="ai-settings.html">検索AIの設定 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

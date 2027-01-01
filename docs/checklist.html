@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>公開前の確認 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li class="active"><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>公開前の確認</h1>
+        <p class="lead">索引ができたら、公開の前にここを上から順に確かめてください。</p>
+        <h2>1. 答えの中身</h2>
+        <p>「サンドボックス」で、実際に来そうな質問を5つほど試します。</p>
+        <figure class="screenshot"><img src="images/screenshots/164-sandbox-kids.png" alt="答えが、サイトの内容と合っているかを見ます。" class="lightbox-trigger" loading="lazy"><figcaption>答えが、サイトの内容と合っているかを見ます。</figcaption></figure>
+        <table>
+            <thead><tr><th>試す質問</th><th>見るところ</th></tr></thead>
+            <tbody>
+                <tr><td>料金・営業時間・場所</td><td>数字が今のページと同じか</td></tr>
+                <tr><td>よく電話で聞かれること</td><td>正しいページを案内しているか</td></tr>
+                <tr><td>サイトに書いていないこと</td><td>作り話をせず、無いと答えるか</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/165-sandbox-nohit.png" alt="サイトに無いことを聞いたとき。" class="lightbox-trigger" loading="lazy"><figcaption>サイトに無いことを聞いたとき。</figcaption></figure>
+        <h2>2. 対象のページ</h2>
+        <p>「インデックス」タブの件数を見ます。「検索対象」が、見せたいページの数と大きくずれていないかを確かめます。</p>
+        <figure class="screenshot"><img src="images/screenshots/81-index-count-before.png" alt="件数の見方。検索対象・除外・リンク切れの順に並びます。" class="lightbox-trigger" loading="lazy"><figcaption>件数の見方。検索対象・除外・リンク切れの順に並びます。</figcaption></figure>
+        <p>タグの一覧など、案内したくないページがあれば <a href="index-rules.html#exclude">検索から除外するURL</a> で外します。</p>
+        <h2>3. 料金の上限</h2>
+        <p>「プライバシー・安全」タブで、1日と1か月の金額を確かめます。初めは、1日5ドル・1か月50ドルです。</p>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-cost_limit_daily-input.png" alt="1日の上限金額。" class="lightbox-trigger" loading="lazy"><figcaption>1日の上限金額。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-cost_limit_monthly-input.png" alt="1か月の上限金額。" class="lightbox-trigger" loading="lazy"><figcaption>1か月の上限金額。</figcaption></figure>
+        <div class="callout callout-warning"><p><strong>注意</strong> — すべて0にすると、上限が無くなります。次のお知らせが出ているときは、金額を入れてください。</p></div>
+        <figure class="screenshot"><img src="images/screenshots/132-privacy-unlimited.png" alt="上限がすべて0のときのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>上限がすべて0のときのお知らせ。</figcaption></figure>
+        <h2>4. 見た目</h2>
+        <p>ボタンの文字・色・あいさつを、サイトに合わせます（<a href="display.html">チャットの見た目</a>）。</p>
+        <figure class="screenshot"><img src="images/screenshots/95-nice-closed.png" alt="サイトの色に合わせた例。" class="lightbox-trigger" loading="lazy"><figcaption>サイトの色に合わせた例。</figcaption></figure>
+        <h2>5. スマホ</h2>
+        <p>スマホでサイトを開き、丸いボタンが、ほかの固定ボタンや広告と重なっていないかを見ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/122-mobile-closed.png" alt="スマホの右下。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,300px)"><figcaption>スマホの右下。</figcaption></figure>
+        <h2>6. プライバシーポリシー</h2>
+        <p>質問はAIのサービスに送られます。また、初めの設定では、訪問者のIPアドレスとブラウザの種類を記録します。プライバシーポリシーに書いておくことをおすすめします。</p>
+        <figure class="screenshot"><img src="images/screenshots/133-privacy-guide.png" alt="WordPress の「設定」→「プライバシー」→「ポリシーガイド」に、このプラグインの説明文（英語）が出ます。下書きに使えます。" class="lightbox-trigger" loading="lazy"><figcaption>WordPress の「設定」→「プライバシー」→「ポリシーガイド」に、このプラグインの説明文（英語）が出ます。下書きに使えます。</figcaption></figure>
+        <h2>7. ログインしていない状態で見る</h2>
+        <p>ブラウザのシークレットウィンドウでサイトを開き、質問を1つ送ります。管理者としてログインしているときの質問は「管理者テスト」として記録されるので、訪問者と同じ状態で試すには、ログインしていない画面を使います。</p>
+        <figure class="screenshot"><img src="images/screenshots/151-analytics-visitor.png" alt="「分析」で「訪問者のみ」を選ぶと、その質問が出ます。" class="lightbox-trigger" loading="lazy"><figcaption>「分析」で「訪問者のみ」を選ぶと、その質問が出ます。</figcaption></figure>
+
+        <nav class="page-nav">
+            <a href="api-key.html">&laquo; APIキーの用意</a>
+            <a href="general.html">一般タブ &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

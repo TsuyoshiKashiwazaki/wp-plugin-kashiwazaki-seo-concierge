@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>メッセージ一覧 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li class="active"><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>メッセージ一覧</h1>
+        <p class="lead">画面に出る文と、その意味、することをまとめました。ブラウザの検索（Ctrl+F）で、出ている文の一部を探してください。</p>
+        <h2>どのタブでも上に出るお知らせ</h2>
+        <figure class="screenshot"><img src="images/screenshots/06-setup-first-notices.png" alt="お知らせの例。" class="lightbox-trigger" loading="lazy"><figcaption>お知らせの例。</figcaption></figure>
+        <table>
+            <thead><tr><th>出る文</th><th>意味と、すること</th></tr></thead>
+            <tbody>
+                <tr><td>ページ検索用AI または 回答生成用AI の APIキーが未設定です。</td><td>「AI・モデル」タブで、2つのキーを入れます</td></tr>
+                <tr><td>カスタム (OpenAI互換) の接続先URLが未設定のため、AI呼び出しを停止しています。</td><td>「AI・モデル」タブで、接続先URLを入れます</td></tr>
+                <tr><td>インデックスがまだ構築されていません。</td><td>「インデックス」タブで「今すぐ再構築」を押します</td></tr>
+                <tr><td>回答AIのモデルを … から … に変更しました。</td><td>使っていたモデルの提供が終わるため、替わりました。別のモデルにするときは選び直します</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/60-ai-replaced.png" alt="モデルが替わったときのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>モデルが替わったときのお知らせ。</figcaption></figure>
+        <h2>「検索AI（回答AI）の呼び出しが失敗しています」の続き</h2>
+        <p>どのタブでも上に出ます。時刻のあとの英語は、サービスから返ってきた文です。その下の日本語に、することが書いてあります。次に成功すると、自動で消えます。</p>
+        <figure class="screenshot"><img src="images/screenshots/56-ai-err-key.png" alt="キーの誤り。" class="lightbox-trigger" loading="lazy"><figcaption>キーの誤り。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/57-ai-err-busy.png" alt="サービス側の混雑。" class="lightbox-trigger" loading="lazy"><figcaption>サービス側の混雑。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/58-ai-err-model.png" alt="モデル名などの誤り。" class="lightbox-trigger" loading="lazy"><figcaption>モデル名などの誤り。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/59-ai-err-limit.png" alt="上限に達したとき。" class="lightbox-trigger" loading="lazy"><figcaption>上限に達したとき。</figcaption></figure>
+        <table>
+            <thead><tr><th>出る文</th><th>意味と、すること</th></tr></thead>
+            <tbody>
+                <tr><td>APIキーが、選んでいるサービスのものになっているか確認してください。</td><td>キーが違います。入れ直します</td></tr>
+                <tr><td>短時間に呼び出しすぎたため、サービス側で制限されています。</td><td>待つと自動で戻ります</td></tr>
+                <tr><td>短時間にアクセスが集中したため、一時的に呼び出しを止めています。</td><td>1時間あたりの上限です。1時間以内に戻ります</td></tr>
+                <tr><td>利用上限に達したため、これ以上の呼び出しを止めています。</td><td>「プライバシー・安全」タブの上限です。上げるか、戻るまで待ちます</td></tr>
+                <tr><td>短時間に集中したため、一時的に呼び出しを止めています（1時間以内に自動で回復します）。</td><td>同じく、1時間あたりの上限です。待ちます</td></tr>
+                <tr><td>接続先URLが未設定または無効なため、AI呼び出しを停止しています。</td><td>「AI・モデル」タブで、接続先URLを直します</td></tr>
+                <tr><td>利用回数を記録できなかったため、呼び出しを中止しました</td><td>プラグインを一度無効にして、もう一度有効にします</td></tr>
+                <tr><td>送信内容がサービス側に受け付けられませんでした。</td><td>モデル名・次元数・接続先URLの組み合わせを見ます</td></tr>
+                <tr><td>サービスからの応答を解釈できませんでした。</td><td>モデル名が正しいか、その役目に使えるモデルかを見ます</td></tr>
+                <tr><td>接続先URLが設定されていないか、形式が正しくありません。</td><td>接続先URLを直します</td></tr>
+                <tr><td>送信する文章を組み立てられませんでした。</td><td>画像などのURLが、一覧に混ざっていないかを見ます</td></tr>
+                <tr><td>プラグインのデータベーステーブルが見つからないか、書き込めません。</td><td>管理画面を開き直します。直らなければ、サーバーの会社に相談します</td></tr>
+                <tr><td>接続先URL・モデル名・APIキーの組み合わせを確認してください。</td><td>3つを見直します</td></tr>
+                <tr><td>接続先が使用トークン数を返さないため、利用量と料金は当プラグインの概算です。</td><td>金額は目安です。正しい額はサービスの画面で見ます</td></tr>
+            </tbody>
+        </table>
+        <h2>取り込めなかったページのお知らせ</h2>
+        <p>これも、どのタブでも上に出ます。時刻とページのURLのあとに、理由が書いてあります。</p>
+        <table>
+            <thead><tr><th>出る文</th><th>意味と、すること</th></tr></thead>
+            <tbody>
+                <tr><td>… を検索データに追加できませんでした。</td><td>そのページだけ、索引に入りませんでした。続きの文が理由です</td></tr>
+                <tr><td>このURLはページではなくファイル（画像やPDFなど）でした。</td><td>自動で外れます。気になるときは「検索から除外するURL」に入れます</td></tr>
+                <tr><td>対象ページからタイトルも説明文も取得できませんでした。</td><td>中身が空か、ログインが要るページかもしれません。除外してもかまいません</td></tr>
+                <tr><td>返ってきたベクトルの次元数が設定と一致しません。</td><td>モデル名と次元数が合っていません。一覧から選び直します</td></tr>
+                <tr><td>このページは再試行の対象から一時的に外しました。</td><td>約1週間後に、もう一度試します。すぐ試すときは「今すぐ再構築」を押します</td></tr>
+            </tbody>
+        </table>
+        <h2>保存したときのお知らせ</h2>
+        <figure class="screenshot"><img src="images/screenshots/52-ai-save-error.png" alt="接続先URLの誤り。" class="lightbox-trigger" loading="lazy"><figcaption>接続先URLの誤り。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/55-ai-embed-changed.png" alt="検索AIを変えたとき。" class="lightbox-trigger" loading="lazy"><figcaption>検索AIを変えたとき。</figcaption></figure>
+        <table>
+            <thead><tr><th>出る文</th><th>意味と、すること</th></tr></thead>
+            <tbody>
+                <tr><td>設定を保存しました。</td><td>保存できました</td></tr>
+                <tr><td>… の接続先URLが正しくありません。</td><td>http:// か https:// で始まるURLを入れます</td></tr>
+                <tr><td>… のモデル名が空欄です。</td><td>モデル名を入れます</td></tr>
+                <tr><td>… のサービスの指定が正しくありません。</td><td>サービスを選び直します</td></tr>
+                <tr><td>… のAPIキーも保存していません。</td><td>上の誤りを直してから、キーをもう一度貼り付けます</td></tr>
+                <tr><td>… のAPIキーを暗号化して保存できませんでした</td><td>サーバーに、暗号の機能がありません。サーバーの会社に相談します</td></tr>
+                <tr><td>検索AIの設定が変わったため、インデックスの再構築を開始しました。</td><td>終わるまで待ちます</td></tr>
+                <tr><td>優先ルールの変更を既存の … ページに反映しました。</td><td>当てはまったページの数です</td></tr>
+                <tr><td>優先ルールを保存しました。対象が … ページと多いため</td><td>裏で反映します。待つだけで大丈夫です</td></tr>
+                <tr><td>自動更新の予約に失敗しました。</td><td>「今すぐ再構築」で手動で更新します。続くときは、サーバーの会社か制作会社に相談します</td></tr>
+                <tr><td>選んだ更新間隔はこのサイトで使えないため</td><td>書いてある間隔で設定されました</td></tr>
+                <tr><td>課金上限がすべて 0（無制限）です。</td><td>「プライバシー・安全」タブで、金額の上限を入れます</td></tr>
+                <tr><td>ウィジェットからのリクエストを拒否しました</td><td>よそのサイトからの質問を断りました（<a href="privacy-safety.html">くわしく</a>）</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/83-index-priority-saved.png" alt="優先するURLを保存したとき。" class="lightbox-trigger" loading="lazy"><figcaption>優先するURLを保存したとき。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/61-privacy-origin.png" alt="よそからの質問を断ったとき。" class="lightbox-trigger" loading="lazy"><figcaption>よそからの質問を断ったとき。</figcaption></figure>
+        <h2>「インデックス」タブのボタンを押したとき</h2>
+        <figure class="screenshot"><img src="images/screenshots/73-index-running.png" alt="再構築が続いているとき。" class="lightbox-trigger" loading="lazy"><figcaption>再構築が続いているとき。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/77-index-link-start.png" alt="リンクの確認を始めたとき。" class="lightbox-trigger" loading="lazy"><figcaption>リンクの確認を始めたとき。</figcaption></figure>
+        <table>
+            <thead><tr><th>出る文</th><th>意味</th></tr></thead>
+            <tbody>
+                <tr><td>インデックスの再構築を開始しました。残りはバックグラウンドで順次処理します</td><td>裏で続いています</td></tr>
+                <tr><td>インデックスの再構築が完了しました。</td><td>終わりました</td></tr>
+                <tr><td>リンク到達性チェックを開始しました</td><td>裏で確認しています</td></tr>
+            </tbody>
+        </table>
+        <h2>「モデル一覧を取得」の下に出る文</h2>
+        <figure class="screenshot"><img src="images/screenshots/43-ai-embed-fetched.png" alt="取得できたとき。" class="lightbox-trigger" loading="lazy"><figcaption>取得できたとき。</figcaption></figure>
+        <table>
+            <thead><tr><th>出る文</th><th>意味と、すること</th></tr></thead>
+            <tbody>
+                <tr><td>取得中…</td><td>待ちます</td></tr>
+                <tr><td>… 件（1時間以内の取得結果）</td><td>少し前に取った一覧です。新しくするときは「再取得」を押します</td></tr>
+                <tr><td>サービスを変えました。</td><td>「モデル一覧を取得」を押すと、新しいサービスの一覧が出ます</td></tr>
+                <tr><td>このサービスのAPIキーがまだありません。</td><td>キーを入れてから押します</td></tr>
+                <tr><td>カスタム（OpenAI互換）は「接続先URL」と「APIキー」を入力してから</td><td>2つとも入れてから押します</td></tr>
+                <tr><td>接続先URLの形式が正しくありません。</td><td>http:// か https:// で始まるURLを入れます</td></tr>
+                <tr><td>入力した接続先URLを試すにはAPIキーも入力してください。</td><td>保存する前のURLを試すときは、キーも入れてから押します</td></tr>
+                <tr><td>この接続先URLには送信できません</td><td>使えない住所かポートです。URLを見直します</td></tr>
+                <tr><td>使えるモデルが見つかりませんでした。</td><td>モデル名を手で入れます</td></tr>
+                <tr><td>取得に失敗しました。／通信に失敗しました。</td><td>少し待って、もう一度押します</td></tr>
+            </tbody>
+        </table>
+        <h2>訪問者のチャットに出る文</h2>
+        <figure class="screenshot"><img src="images/screenshots/125-visitor-neterror.png" alt="通信できなかったとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>通信できなかったとき。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/119-visitor-blocked.png" alt="禁止ワードが入っていたとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>禁止ワードが入っていたとき。</figcaption></figure>
+        <table>
+            <thead><tr><th>出る文</th><th>意味</th></tr></thead>
+            <tbody>
+                <tr><td>考えています…</td><td>答えを待っています</td></tr>
+                <tr><td>通信エラーが発生しました。時間をおいて再度お試しください。</td><td>サイトと通信できませんでした</td></tr>
+                <tr><td>リクエストが多すぎます。しばらくしてからもう一度お試しください。</td><td>連投制限にかかりました</td></tr>
+                <tr><td>質問を入力してください。</td><td>質問が空です</td></tr>
+                <tr><td>申し訳ありませんが、その内容にはお答えできません。</td><td>禁止ワードが入っていました</td></tr>
+                <tr><td>プライバシー保護のため、個人情報は入力しないでください。質問は送信されませんでした。</td><td>個人情報が入っていました</td></tr>
+                <tr><td>続けるには、質問をAIに送信することへの同意が必要です。</td><td>同意していません</td></tr>
+                <tr><td>該当するページが見つかりませんでした。</td><td>AIを呼べなかったか、索引がありません</td></tr>
+                <tr><td>リクエストがブロックされました。</td><td>よそのサイトからの質問でした</td></tr>
+            </tbody>
+        </table>
+
+        <nav class="page-nav">
+            <a href="troubleshooting.html">&laquo; 困ったときは</a>
+            <a href="faq.html">よくある質問 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

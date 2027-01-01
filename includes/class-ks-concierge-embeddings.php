@@ -60,6 +60,31 @@ class Ks_Concierge_Embeddings {
 	}
 
 	/**
+	 * Version of the search index that answers are being produced from.
+	 *
+	 * Changes whenever a page enters, leaves or is rewritten in the index, so a
+	 * cached answer bound to it stops being served the moment the pages behind it
+	 * are no longer the ones it was written from.
+	 *
+	 * @return int
+	 */
+	public static function index_version() {
+		return self::matrix_ver( self::current_embed_sig() );
+	}
+
+	/**
+	 * Note that the set of searchable pages changed without a vector being written.
+	 *
+	 * Storing and deleting vectors already moves the version on. A page that is
+	 * switched back on keeps its vector, so nothing else would.
+	 *
+	 * @return void
+	 */
+	public static function mark_index_changed() {
+		self::bump_matrix_ver();
+	}
+
+	/**
 	 * Whether a reindex drain session is currently active (for cache TTL choice).
 	 *
 	 * @return bool

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI・モデル設定 - Kashiwazaki SEO Concierge マニュアル</title>
+    <title>検索AIの設定 - Kashiwazaki SEO Concierge マニュアル</title>
     <link rel="stylesheet" href="css/style.css?v=1">
 </head>
 <body>
@@ -11,116 +11,129 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.4</span>
+            <span class="version">v1.0.5</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
+            <li class="section-label">はじめに</li>
             <li><a href="index.html">概要</a></li>
-            <li><a href="concepts.html">仕組みと用語</a></li>
-            <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="ai-settings.html">AI・モデル設定</a></li>
-            <li><a href="index-settings.html">インデックス（索引）</a></li>
-            <li><a href="display.html">表示カスタマイズ</a></li>
-            <li><a href="privacy-safety.html">プライバシー・安全</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li class="active"><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
             <li><a href="analytics.html">分析</a></li>
-            <li><a href="troubleshooting.html">トラブル・FAQ</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
     <main class="content">
-        <h1>AI・モデル設定</h1>
-
-        <p class="lead">「AI・モデル」タブでは、①検索AI（探す係）と ②回答AI（答える係）に、それぞれどのサービス（プロバイダ）とモデルを使うかを設定します。役割の違いがピンとこない方は、先に<a href="concepts.html">仕組みと用語</a>を読んでください。</p>
-
-        <figure class="screenshot">
-            <img src="images/screenshots/02-ai.png" alt="AI・モデルタブ全体" class="lightbox-trigger">
-            <figcaption>「AI・モデル」タブ：①検索AI ②回答AI ③詳細設定 の3ブロック</figcaption>
-        </figure>
-
-        <h2>各項目の意味</h2>
+        <h1>検索AIの設定</h1>
+        <p class="lead">「AI・モデル」タブの①の部分です。質問に関係するページを探すAIを決めます。</p>
+        <figure class="screenshot"><img src="images/screenshots/21-ai-map.png" alt="「AI・モデル」タブ。①が検索AI、②が回答AI、③が詳細設定です。" class="lightbox-trigger" loading="lazy"><figcaption>「AI・モデル」タブ。①が検索AI、②が<a href="ai-chat.html">回答AI</a>、③が<a href="ai-advanced.html">詳細設定</a>です。</figcaption></figure>
+        <div class="callout callout-tip"><p><strong>おすすめ</strong> — OpenAI を選び、キーを入れるだけで使えます。ほかの項目は、初めの値のままで大丈夫です。</p></div>
+        <h2>検索AI：使うサービス</h2>
         <table>
-            <thead><tr><th style="width:26%;">項目</th><th>意味</th></tr></thead>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
             <tbody>
-                <tr><td>使うサービス</td><td>AIを提供する会社（プロバイダ）。OpenAI / GLM(Z.AI) / Ollama Cloud / カスタム。</td></tr>
-                <tr><td>接続先URL</td><td>サービスのAPIの住所。OpenAI・GLM・Ollama Cloud は空欄のままで各サービスの既定URL（OpenAIなら <code>https://api.openai.com/v1</code>）が使われます。カスタム（OpenAI互換）では必須です。<code>https://</code> から始まるURLを入力してください（スキームを省くと <code>https://</code> が補われます。<code>host:port</code> だけの入力や相対パスは保存できません）。</td></tr>
-                <tr><td>APIキー</td><td>各自がアカウントで発行した合鍵。暗号化して保存され、訪問者には出ません。</td></tr>
-                <tr><td>モデル名</td><td>使うAIの種類。検索AIは <code>text-embedding-3-small</code>、回答AIは <code>gpt-4o-mini</code> が標準。「モデル一覧を取得」ボタンを押すと、選んでいるサービスで現在使えるモデルを取り寄せて選べます（保存前でも、画面に入力した接続先URLとAPIキーで取得できます）。検索AIで既知の埋め込みモデルを選ぶと「次元数」も自動で合います。一覧にない名前を直接入力することもできます。</td></tr>
-                <tr><td>次元数</td><td>検索AI（埋め込み）の数値の長さ。<code>text-embedding-3-small</code> なら <code>1536</code>。通常は既定のままでOK。</td></tr>
+                <tr><td>OpenAI</td><td>OpenAI／カスタム (OpenAI互換)</td><td>保存すると、索引の作り直しが始まります</td></tr>
             </tbody>
         </table>
-
-        <h2>プロバイダ能力比較（重要）</h2>
-        <p>プロバイダによって「検索（埋め込み）に使えるか」「回答（チャット）に使えるか」が違います。<strong>ここを間違えると設定が完了しません。</strong></p>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-embed_provider-help.png" alt="「検索AI：使うサービス」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「検索AI：使うサービス」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/45-ai-embed-services.png" alt="選べるサービス。" class="lightbox-trigger" loading="lazy"><figcaption>選べるサービス。</figcaption></figure>
         <table>
-            <thead><tr><th>プロバイダ</th><th>検索AI（埋め込み）</th><th>回答AI（チャット）</th><th>メモ</th></tr></thead>
+            <thead><tr><th>選ぶもの</th><th>向いている場合</th></tr></thead>
             <tbody>
-                <tr><td><strong>OpenAI</strong></td><td>○ 使える</td><td>○ 使える</td><td>両方OK。迷ったらこれ。</td></tr>
-                <tr><td>GLM（Z.AI）</td><td>✗ 使えない</td><td>○ 使える</td><td>回答専用。検索には別途OpenAI等が必要。</td></tr>
-                <tr><td>Ollama Cloud</td><td>✗ 使えない</td><td>○ 使える</td><td>回答専用。検索には別途OpenAI等が必要。</td></tr>
-                <tr><td>カスタム</td><td>対応による</td><td>対応による</td><td>OpenAI互換APIの独自エンドポイント向け（上級者）。接続先URLとAPIキーの入力が必須です。</td></tr>
+                <tr><td>OpenAI</td><td>ふつうはこれを選びます</td></tr>
+                <tr><td>カスタム (OpenAI互換)</td><td>同じ形で使える別のサービスや、自分で用意したサーバーを使うとき。接続先URLが要ります</td></tr>
             </tbody>
         </table>
-        <div class="callout callout-tip">
-            <p><strong>初心者へのおすすめ</strong>：検索AI・回答AIの<strong>両方を OpenAI</strong> にすれば確実に動きます。回答AIだけ GLM や Ollama に変えることもできますが、その場合も<strong>検索AIは OpenAI 等のまま</strong>にしてください。</p>
-        </div>
-
-        <h2>おすすめモデル</h2>
+        <div class="callout callout-note"><p><strong>補足</strong> — GLM (Z.AI) と Ollama Cloud は、検索には使えないので、ここには出ません。</p></div>
+        <h2>検索AI：接続先URL</h2>
         <table>
-            <thead><tr><th>役割</th><th>おすすめモデル</th><th>理由</th></tr></thead>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
             <tbody>
-                <tr><td>検索AI</td><td><code>text-embedding-3-small</code></td><td>安価で十分な精度。次元数は <code>1536</code>。</td></tr>
-                <tr><td>回答AI</td><td><code>gpt-4o-mini</code></td><td>応答が速く、1回あたりの費用が小さく、実用十分。</td></tr>
+                <tr><td>空欄（OpenAI の決まったURLを使います）</td><td>https:// から始まるURL</td><td>保存すると、索引の作り直しが始まります</td></tr>
             </tbody>
         </table>
-
-        <h2>コストの考え方</h2>
-        <p>AIの利用は<strong>従量課金</strong>（使った分だけ支払い）です。料金の単価はサービス各社がときどき改定するため、このマニュアルには金額表を載せていません。<strong>最新の単価は必ず各社の公式料金ページで確認してください。</strong>大切なのは「どういうときに費用がかかるか」という仕組みと、使いすぎを防ぐ仕組みです。</p>
-        <div class="feature-cards">
-            <div class="feature-card">
-                <h3>索引作成のコスト</h3>
-                <p>検索AI（埋め込み）は、<strong>索引を作る／作り直すときにまとめて1回</strong>だけかかります。日々の質問では発生しません。</p>
-            </div>
-            <div class="feature-card">
-                <h3>回答のコスト</h3>
-                <p>回答AIは、<strong>質問が来るたびに少額</strong>かかります。アクセスが増えるほど積み上がります。</p>
-            </div>
-        </div>
-
-        <h3>最新の料金は公式ページで確認</h3>
-        <ul>
-            <li>OpenAI: <a href="https://openai.com/api/pricing/" target="_blank" rel="noopener">https://openai.com/api/pricing/</a></li>
-            <li>GLM（Z.AI）: <a href="https://z.ai/" target="_blank" rel="noopener">https://z.ai/</a></li>
-            <li>Ollama Cloud: <a href="https://ollama.com/" target="_blank" rel="noopener">https://ollama.com/</a></li>
-        </ul>
-
-        <div class="callout callout-tip">
-            <p class="callout-title">使いすぎ防止はプラグイン側で</p>
-            <p>料金が不安でも大丈夫です。「<a href="privacy-safety.html">プライバシー・安全</a>」タブで<strong>1日・1か月のコスト上限（USD）</strong>と<strong>1日・1か月のリクエスト回数上限</strong>を設定できます。上限に達すると、それ以上はAIを呼ばず「該当なし」案内に切り替わるので、想定外の高額請求を防げます。料金改定があってもこの安全装置は有効です。</p>
-        </div>
-
-        <h2>③ 詳細設定（通常は変更不要）</h2>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-embed_api_base-help.png" alt="「検索AI：接続先URL」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「検索AI：接続先URL」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-ai-embed_api_base-input.png" alt="「検索AI：接続先URL」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「検索AI：接続先URL」の入力例。</figcaption></figure>
+        <p>OpenAI なら空欄のままにします。カスタムのときだけ入れます。</p>
+        <h2>検索AI：APIキー</h2>
         <table>
-            <thead><tr><th style="width:30%;">項目</th><th>説明</th></tr></thead>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
             <tbody>
-                <tr><td>検索する候補ページ数</td><td>1回の質問で検索AIが拾う候補の数（既定 10）。多いほど丁寧ですが費用も増えます。</td></tr>
-                <tr><td>AIへの指示文（任意）</td><td>回答AIへの追加の口調・方針の指示。空欄でOK。</td></tr>
-                <tr><td>回答の出力形式</td><td>「自動（おすすめ）」のままで問題ありません。</td></tr>
-                <tr><td>カスタムの入力／出力単価</td><td>カスタムプロバイダを使う上級者向け。0（未設定）の場合はトークン上限が課金の歯止めとして働きます。</td></tr>
+                <tr><td>空欄</td><td>サービスで発行したキー</td><td>保存した時から</td></tr>
             </tbody>
         </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-embed_api_key-help.png" alt="「検索AI：APIキー」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「検索AI：APIキー」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/41-ai-key-typed.png" alt="入力中は、文字が「●」で隠れます（写真は回答AIの欄。検索AIの欄も同じです）。" class="lightbox-trigger" loading="lazy"><figcaption>入力中は、文字が「●」で隠れます（写真は回答AIの欄。検索AIの欄も同じです）。</figcaption></figure>
+        <p>作り方は <a href="api-key.html">APIキーの用意</a> にあります。</p>
+        <h2>検索AI：モデル名</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>text-embedding-3-small</td><td>モデルの名前</td><td>保存すると、索引の作り直しが始まります</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-embeddings_model-help.png" alt="「検索AI：モデル名」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「検索AI：モデル名」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <h3>一覧から選ぶ</h3>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「モデル一覧を取得」を押します。保存する前のキーでも使えます。</p>        <figure class="screenshot"><img src="images/screenshots/42-ai-embed-fetch.png" alt="「モデル一覧を取得」を押します。" class="lightbox-trigger" loading="lazy"><figcaption>「モデル一覧を取得」を押します。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>右に選ぶ欄が出ます。ボタンは「再取得」に変わります。</p>        <figure class="screenshot"><img src="images/screenshots/43-ai-embed-fetched.png" alt="一覧を取得できたところ。" class="lightbox-trigger" loading="lazy"><figcaption>一覧を取得できたところ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>一覧から選ぶと、モデル名の欄に入ります。OpenAI のモデルなら、次元数もいっしょに合います。</p>        <figure class="screenshot"><img src="images/screenshots/44-ai-embed-list.png" alt="一覧の中身。検索に使えるモデルだけが出ます。" class="lightbox-trigger" loading="lazy"><figcaption>一覧の中身。検索に使えるモデルだけが出ます。</figcaption></figure></div></div>
+        <table>
+            <thead><tr><th>モデル</th><th>特徴</th><th>次元数</th></tr></thead>
+            <tbody>
+                <tr><td>text-embedding-3-small</td><td>安い。ふつうはこれで足ります</td><td>1536</td></tr>
+                <tr><td>text-embedding-3-large</td><td>細かく見分けます。料金は上がります</td><td>3072</td></tr>
+                <tr><td>text-embedding-ada-002</td><td>前からあるモデル</td><td>1536</td></tr>
+            </tbody>
+        </table>
+        <h2>検索AI：次元数</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>1536</td><td>モデルに合う数字</td><td>保存すると、索引の作り直しが始まります</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-embeddings_dims-help.png" alt="「検索AI：次元数」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「検索AI：次元数」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-ai-embeddings_dims-input.png" alt="「検索AI：次元数」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「検索AI：次元数」の入力例。</figcaption></figure>
+        <p>モデルと合わない数字にすると、索引が作れません。一覧から選んだときは、自分で変える必要はありません。</p>
+        <h2 id="rebuild">検索AIを変えると、索引を作り直します</h2>
+        <p>モデルやサービスを変えると、前の索引は使えなくなります。そのため、保存と同時に作り直しが始まります。</p>
+        <figure class="screenshot"><img src="images/screenshots/55-ai-embed-changed.png" alt="検索AIを変えて保存したときのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>検索AIを変えて保存したときのお知らせ。</figcaption></figure>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 作り直しが終わるまでは、答えがそろわないことがあります。また、全ページ分の検索AIの料金がかかります。訪問者の少ない時間に変えてください。</p></div>
 
         <nav class="page-nav">
-            <a href="setup.html" class="prev">&laquo; インストール・初期設定</a>
-            <a href="index-settings.html" class="next">インデックス（索引） &raquo;</a>
+            <a href="general.html">&laquo; 一般タブ</a>
+            <a href="ai-chat.html">回答AIの設定 &raquo;</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.4</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
         </footer>
     </main>
-
     <div class="lightbox"></div>
-
     <script src="js/manual.js?v=1"></script>
 </body>
 </html>

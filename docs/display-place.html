@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出すページとGA4 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li class="active"><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>出すページとGA4</h1>
+        <p class="lead">チャットを出すページの範囲と、Googleアナリティクス4での計測を決めます。どちらも「表示」タブにあります。</p>
+        <figure class="screenshot"><img src="images/screenshots/20-display-full.png" alt="「表示」タブ。下の2つの項目です。" class="lightbox-trigger" loading="lazy"><figcaption>「表示」タブ。下の2つの項目です。</figcaption></figure>
+        <h2 id="place">チャットを表示するページ</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>全ページ</td><td>3つから選びます</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-display-display_condition-help.png" alt="「チャットを表示するページ」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「チャットを表示するページ」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/98-display-places.png" alt="選べる範囲。" class="lightbox-trigger" loading="lazy"><figcaption>選べる範囲。</figcaption></figure>
+        <table>
+            <thead><tr><th>選ぶもの</th><th>出るページ</th></tr></thead>
+            <tbody>
+                <tr><td>全ページ</td><td>サイトのすべてのページ</td></tr>
+                <tr><td>トップページのみ</td><td>トップページだけ</td></tr>
+                <tr><td>個別の投稿・固定ページのみ</td><td>記事と固定ページ。カテゴリーなどの一覧には出ません</td></tr>
+            </tbody>
+        </table>
+        <h3>トップページのみ</h3>
+        <figure class="screenshot"><img src="images/screenshots/97-place-front-home.png" alt="トップページ。ボタンが出ます。" class="lightbox-trigger" loading="lazy"><figcaption>トップページ。ボタンが出ます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/97-place-front-other.png" alt="料金のページ。ボタンは出ません。" class="lightbox-trigger" loading="lazy"><figcaption>料金のページ。ボタンは出ません。</figcaption></figure>
+        <h3>個別の投稿・固定ページのみ</h3>
+        <figure class="screenshot"><img src="images/screenshots/97-place-singular-page.png" alt="料金のページ。ボタンが出ます。" class="lightbox-trigger" loading="lazy"><figcaption>料金のページ。ボタンが出ます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/97-place-singular-list.png" alt="カテゴリーの一覧。ボタンは出ません。" class="lightbox-trigger" loading="lazy"><figcaption>カテゴリーの一覧。ボタンは出ません。</figcaption></figure>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 変えたのに見た目が変わらないときは、キャッシュ（ページの控え）が残っています。キャッシュのプラグインやサーバーの機能で、控えを消してください。</p></div>
+        <h2 id="ga4">GA4 測定ID（任意）</h2>
+        <p>Googleアナリティクス4で、チャットの使われ方を数えるときに入れます。使わないなら空欄のままにします。</p>
+        <div class="callout callout-warning"><p><strong>注意</strong> — このプラグインは、GA4 の計測タグそのものは入れません。Site Kit やテーマの機能などで、先にサイトへ計測タグを入れておいてください。</p></div>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄</td><td>G- から始まる番号</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-display-ga4_measurement_id-help.png" alt="「GA4 測定ID（任意）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「GA4 測定ID（任意）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-display-ga4_measurement_id-input.png" alt="「GA4 測定ID（任意）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「GA4 測定ID（任意）」の入力例。</figcaption></figure>
+        <p>GA4 のイベントに、次の名前で記録されます。</p>
+        <table>
+            <thead><tr><th>イベント名</th><th>記録されるとき</th></tr></thead>
+            <tbody>
+                <tr><td>ks_concierge_open</td><td>チャットを開いたとき</td></tr>
+                <tr><td>ks_concierge_ask</td><td>質問を送ったとき</td></tr>
+                <tr><td>ks_concierge_click</td><td>案内したページが押されたとき</td></tr>
+                <tr><td>ks_concierge_fallback</td><td>合うページが見つからなかったとき</td></tr>
+            </tbody>
+        </table>
+        <div class="callout callout-note"><p><strong>補足</strong> — Googleタグマネージャーを使っているサイトでは、測定IDが空欄でも、同じ名前のイベントがタグマネージャーに届きます。</p></div>
+        <div class="callout callout-note"><p><strong>補足</strong> — 質問の文は GA4 には送りません。質問の中身は <a href="analytics.html">分析</a> で見ます。</p></div>
+
+        <nav class="page-nav">
+            <a href="display.html">&laquo; チャットの見た目</a>
+            <a href="cost.html">料金の上限 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

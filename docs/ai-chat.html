@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>回答AIの設定 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li class="active"><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>回答AIの設定</h1>
+        <p class="lead">「AI・モデル」タブの②の部分です。見つけたページから答えの文を作るAIを決めます。</p>
+        <figure class="screenshot"><img src="images/screenshots/21-ai-map.png" alt="「AI・モデル」タブ。②が回答AIです。" class="lightbox-trigger" loading="lazy"><figcaption>「AI・モデル」タブ。②が回答AIです。</figcaption></figure>
+        <h2 id="service">回答AI：使うサービス</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>OpenAI</td><td>4つから選びます</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-chat_provider-help.png" alt="「回答AI：使うサービス」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「回答AI：使うサービス」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/46-ai-chat-services.png" alt="選べるサービス。" class="lightbox-trigger" loading="lazy"><figcaption>選べるサービス。</figcaption></figure>
+        <table>
+            <thead><tr><th>選ぶもの</th><th>料金のかかり方</th><th>初めのモデル</th></tr></thead>
+            <tbody>
+                <tr><td>OpenAI</td><td>使った分だけ</td><td>gpt-6-luna</td></tr>
+                <tr><td>GLM (Z.AI)</td><td>契約による</td><td>glm-4.6</td></tr>
+                <tr><td>Ollama Cloud</td><td>契約による</td><td>無し（一覧から選びます）</td></tr>
+                <tr><td>カスタム (OpenAI互換)</td><td>サービスによる</td><td>無し</td></tr>
+            </tbody>
+        </table>
+        <h3>サービスを切り替える</h3>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「使うサービス」を変えます。接続先URLが空になり、モデル名がそのサービスのものに変わります。</p>        <figure class="screenshot"><img src="images/screenshots/48-ai-switch-ollama.png" alt="Ollama Cloud に変えたところ。モデル名は空になります。" class="lightbox-trigger" loading="lazy"><figcaption>Ollama Cloud に変えたところ。モデル名は空になります。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/49-ai-switch-glm.png" alt="GLM (Z.AI) に変えたところ。" class="lightbox-trigger" loading="lazy"><figcaption>GLM (Z.AI) に変えたところ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>そのサービスのAPIキーを入れます。前に保存したことがあれば、入れなくてもかまいません。</p></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>「モデル一覧を取得」を押して、モデルを選びます。</p></div></div>
+        <div class="step"><div class="step-number">4</div><div class="step-body"><p>「設定を保存」を押します。「保存」を押すまでは、今のサービスのまま動きます。</p></div></div>
+        <div class="step"><div class="step-number">5</div><div class="step-body"><p>「サンドボックス」で質問を1つ試します。</p></div></div>
+        <h2>回答AI：接続先URL</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄（サービスの決まったURLを使います）</td><td>URL</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-chat_api_base-help.png" alt="「回答AI：接続先URL」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「回答AI：接続先URL」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-ai-chat_api_base-input.png" alt="「回答AI：接続先URL」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「回答AI：接続先URL」の入力例。</figcaption></figure>
+        <table>
+            <thead><tr><th>使うもの</th><th>入れ方</th></tr></thead>
+            <tbody>
+                <tr><td>OpenAI・GLM・Ollama Cloud</td><td>空欄</td></tr>
+                <tr><td>カスタム</td><td>必ず入れます</td></tr>
+                <tr><td>自分のサーバーの Ollama</td><td><code style="overflow-wrap:anywhere">http://localhost:11434/v1</code> のように入れます。キーは要りません</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/50-ai-switch-custom.png" alt="カスタムを選んだところ。接続先URLとモデル名を自分で入れます。" class="lightbox-trigger" loading="lazy"><figcaption>カスタムを選んだところ。接続先URLとモデル名を自分で入れます。</figcaption></figure>
+        <h2>回答AI：APIキー</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄</td><td>サービスで発行したキー</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-chat_api_key-help.png" alt="「回答AI：APIキー」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「回答AI：APIキー」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/40-ai-key-saved.png" alt="保存したあとは ******** と出ます。" class="lightbox-trigger" loading="lazy"><figcaption>保存したあとは <code style="overflow-wrap:anywhere">********</code> と出ます。</figcaption></figure>
+        <h2 id="model">回答AI：モデル名</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>gpt-6-luna</td><td>モデルの名前</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-chat_model-help.png" alt="「回答AI：モデル名」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「回答AI：モデル名」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「モデル一覧を取得」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/42-ai-chat-fetch.png" alt="「モデル一覧を取得」を押します。" class="lightbox-trigger" loading="lazy"><figcaption>「モデル一覧を取得」を押します。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>一覧から選びます。一覧に無い名前を、手で入れることもできます。</p>        <figure class="screenshot"><img src="images/screenshots/43-ai-chat-fetched.png" alt="一覧を取得できたところ。" class="lightbox-trigger" loading="lazy"><figcaption>一覧を取得できたところ。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/44-ai-chat-list.png" alt="一覧の例。中身は、サービスとキーによって変わります。" class="lightbox-trigger" loading="lazy"><figcaption>一覧の例。中身は、サービスとキーによって変わります。</figcaption></figure></div></div>
+        <div class="callout callout-tip"><p><strong>おすすめ</strong> — OpenAI なら gpt-6-luna をおすすめします。安くて速いモデルです。</p></div>
+        <h3>一覧が出ないとき</h3>
+        <p>ボタンの下に理由が出ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/51-ai-fetch-error.png" alt="カスタムで、接続先URLを入れずに押したとき。" class="lightbox-trigger" loading="lazy"><figcaption>カスタムで、接続先URLを入れずに押したとき。</figcaption></figure>
+        <h2 id="mode">回答の出力形式（上級者向け）</h2>
+        <p>AIに、答えをどんな形で返させるかです。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>自動（おすすめ）</td><td>4つから選びます</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-chat_structured_mode-help.png" alt="「回答の出力形式（上級者向け）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「回答の出力形式（上級者向け）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/47-ai-modes.png" alt="選べる形式。" class="lightbox-trigger" loading="lazy"><figcaption>選べる形式。</figcaption></figure>
+        <table>
+            <thead><tr><th>選ぶもの</th><th>使うとき</th></tr></thead>
+            <tbody>
+                <tr><td>自動（おすすめ）</td><td>ふつうはこれです。使えない形式があれば、自動で別の形式に変えます</td></tr>
+                <tr><td>json_schema (strict)</td><td>この形式に対応したモデルで、形をきびしくそろえたいとき</td></tr>
+                <tr><td>json_object</td><td>上の形式に対応していないサービスのとき</td></tr>
+                <tr><td>なし（プロンプト整形のみ）</td><td>どちらも使えないサービスのとき</td></tr>
+            </tbody>
+        </table>
+        <h2>保存できないとき</h2>
+        <p>サービス・接続先URL・モデル名に誤りがあると、3つとも変更前に戻り、理由が出ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/52-ai-save-error.png" alt="接続先URLに誤りがあるとき。" class="lightbox-trigger" loading="lazy"><figcaption>接続先URLに誤りがあるとき。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/53-ai-save-error-model.png" alt="モデル名が空のとき。" class="lightbox-trigger" loading="lazy"><figcaption>モデル名が空のとき。</figcaption></figure>
+        <h2 id="retired">提供が終わるモデル</h2>
+        <p>OpenAI の <code style="overflow-wrap:anywhere">gpt-4o-mini</code>・<code style="overflow-wrap:anywhere">gpt-4o</code>・<code style="overflow-wrap:anywhere">gpt-4.1</code>・<code style="overflow-wrap:anywhere">gpt-4.1-mini</code> は、2027年1月14日に提供が終わります。これらを使っていたサイトは、プラグインを更新すると gpt-6-luna に替わり、お知らせが出ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/60-ai-replaced.png" alt="モデルが替わったときのお知らせ。「AI・モデル」タブを保存すると消えます。" class="lightbox-trigger" loading="lazy"><figcaption>モデルが替わったときのお知らせ。「AI・モデル」タブを保存すると消えます。</figcaption></figure>
+
+        <nav class="page-nav">
+            <a href="ai-settings.html">&laquo; 検索AIの設定</a>
+            <a href="ai-advanced.html">AIの詳細設定 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

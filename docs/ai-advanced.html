@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIの詳細設定 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li class="active"><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>AIの詳細設定</h1>
+        <p class="lead">「AI・モデル」タブの③の部分です。ふつうは変えなくても動きます。答え方を変えたいときに使います。</p>
+        <figure class="screenshot"><img src="images/screenshots/21-ai-map.png" alt="「AI・モデル」タブ。③が詳細設定です。" class="lightbox-trigger" loading="lazy"><figcaption>「AI・モデル」タブ。③が詳細設定です。</figcaption></figure>
+        <h2 id="count">検索する候補ページ数</h2>
+        <p>1回の質問で、回答AIに渡すページの数です。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>10</td><td>1〜20</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-candidate_count-help.png" alt="「検索する候補ページ数」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「検索する候補ページ数」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-ai-candidate_count-input.png" alt="「検索する候補ページ数」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「検索する候補ページ数」の入力例。</figcaption></figure>
+        <table>
+            <thead><tr><th>数</th><th>向いている場合</th></tr></thead>
+            <tbody>
+                <tr><td>5 くらい</td><td>ページが少ないサイト。料金を少し抑えたいとき</td></tr>
+                <tr><td>10</td><td>ふつうのサイト</td></tr>
+                <tr><td>15〜20</td><td>似たページが多く、正しいページが漏れるとき</td></tr>
+            </tbody>
+        </table>
+        <h2 id="prompt">AIへの指示文（任意）</h2>
+        <p>答え方の注文を書きます。空欄なら、ていねいな案内役として答えます。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄</td><td>自由な文</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-system_prompt-help.png" alt="「AIへの指示文（任意）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「AIへの指示文（任意）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-ai-system_prompt-input.png" alt="「AIへの指示文（任意）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「AIへの指示文（任意）」の入力例。</figcaption></figure>
+        <h3>書き方の例</h3>
+        <table>
+            <thead><tr><th>したいこと</th><th>書く文の例</th></tr></thead>
+            <tbody>
+                <tr><td>短く答えさせる</td><td>答えは2文までにしてください。</td></tr>
+                <tr><td>やさしい言葉にする</td><td>専門用語を使わず、小学生にも分かる言葉で答えてください。</td></tr>
+                <tr><td>問い合わせにつなげる</td><td>料金の質問には、最後に「くわしくはお問い合わせください」と添えてください。</td></tr>
+                <tr><td>立場を決める</td><td>陶芸教室の受付として答えてください。</td></tr>
+            </tbody>
+        </table>
+        <div class="callout callout-warning"><p><strong>注意</strong> — サイトに書いていないこと（値引きなど）を、ここで答えさせないでください。答えの元は、あくまでサイトのページです。</p></div>
+        <p>指示文を変えたら、「サンドボックス」で前と同じ質問をして、答え方を比べてください。</p>
+        <figure class="screenshot"><img src="images/screenshots/162-sandbox-result.png" alt="サンドボックスで確かめます。" class="lightbox-trigger" loading="lazy"><figcaption>サンドボックスで確かめます。</figcaption></figure>
+        <h2 id="price">カスタムの単価（3つ）</h2>
+        <p>「カスタム (OpenAI互換)」を選んだときだけ使います。金額の上限を正しく数えるための、100万トークンあたりの米ドルの単価です。OpenAI・GLM・Ollama Cloud だけを使うなら、0のままにします。</p>
+        <h3>カスタム検索AIの入力単価（上級者）</h3>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>0</td><td>0以上の数字</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-custom_embed_price_in-help.png" alt="「カスタム検索AIの入力単価（上級者）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「カスタム検索AIの入力単価（上級者）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-ai-custom_embed_price_in-input.png" alt="「カスタム検索AIの入力単価（上級者）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「カスタム検索AIの入力単価（上級者）」の入力例。</figcaption></figure>
+        <h3>カスタム回答AIの入力単価（上級者）</h3>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>0</td><td>0以上の数字</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-custom_chat_price_in-help.png" alt="「カスタム回答AIの入力単価（上級者）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「カスタム回答AIの入力単価（上級者）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-ai-custom_chat_price_in-input.png" alt="「カスタム回答AIの入力単価（上級者）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「カスタム回答AIの入力単価（上級者）」の入力例。</figcaption></figure>
+        <h3>カスタム回答AIの出力単価（上級者）</h3>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>0</td><td>0以上の数字</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-ai-custom_chat_price_out-help.png" alt="「カスタム回答AIの出力単価（上級者）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「カスタム回答AIの出力単価（上級者）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-ai-custom_chat_price_out-input.png" alt="「カスタム回答AIの出力単価（上級者）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「カスタム回答AIの出力単価（上級者）」の入力例。</figcaption></figure>
+        <div class="callout callout-warning"><p><strong>注意</strong> — カスタムで単価が0のままだと、金額を計算できません。そのときは、<a href="cost.html#token">トークンの上限</a> が歯止めになります。トークンの上限を0にしないでください。</p></div>
+
+        <nav class="page-nav">
+            <a href="ai-chat.html">&laquo; 回答AIの設定</a>
+            <a href="index-settings.html">索引を作る・直す &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

@@ -98,7 +98,7 @@ class Ks_Concierge_Admin {
 						'custom' => array( 'base' => '', 'model' => '' ),
 					),
 					'chat'  => array(
-						'openai' => array( 'base' => Ks_Concierge_Settings::provider_default_base( 'openai', 'chat' ), 'model' => 'gpt-4o-mini' ),
+						'openai' => array( 'base' => Ks_Concierge_Settings::provider_default_base( 'openai', 'chat' ), 'model' => Ks_Concierge_Settings::DEFAULT_CHAT_MODEL ),
 						'zai'    => array( 'base' => Ks_Concierge_Settings::provider_default_base( 'zai', 'chat' ), 'model' => 'glm-4.6' ),
 						// No suggested model: Ollama Cloud retires and replaces its
 						// catalogue often (qwen3-coder:480b, suggested here until
@@ -368,6 +368,10 @@ class Ks_Concierge_Admin {
 
 		$old_sig = Ks_Concierge_Embeddings::current_embed_sig();
 		Ks_Concierge_Settings::update( $values );
+		if ( 'ai' === $tab && empty( $ai_rolled_back['chat'] ) ) {
+			// The answer-AI model has now been confirmed or changed by hand.
+			delete_option( Ks_Concierge_Settings::MODEL_REPLACED_KEY );
+		}
 
 		// Priority is otherwise only assigned while indexing, so a rule change had
 		// no effect on pages already indexed. Re-apply it now, which also drops
@@ -504,7 +508,6 @@ class Ks_Concierge_Admin {
 		}
 
 		add_settings_error( 'ks_concierge', 'saved', __( '設定を保存しました。', 'kashiwazaki-seo-concierge' ), 'updated' );
-		set_transient( 'ks_concierge_settings_saved', 1, 30 );
 	}
 
 	/**
@@ -589,6 +592,23 @@ class Ks_Concierge_Admin {
 				</p></div>
 			<?php endforeach; ?>
 			<?php
+			// The saved model was changed by an upgrade, not by the administrator.
+			$replaced = get_option( Ks_Concierge_Settings::MODEL_REPLACED_KEY, array() );
+			if ( is_array( $replaced ) && ! empty( $replaced['from'] ) && ! empty( $replaced['to'] ) ) :
+				?>
+				<div class="notice notice-info"><p>
+					<?php
+					printf(
+						/* translators: 1: previous model name, 2: new model name. */
+						esc_html__( '回答AIのモデルを %1$s から %2$s に変更しました。%1$s は 2027年1月14日に OpenAI での提供が終わり、そのままでは回答できなくなるためです。別のモデルを使う場合は「AI・モデル」タブで変更してください（このタブを保存すると、この表示は消えます）。', 'kashiwazaki-seo-concierge' ),
+						esc_html( $replaced['from'] ),
+						esc_html( $replaced['to'] )
+					);
+					?>
+				</p></div>
+				<?php
+			endif;
+
 			// A strict origin check that refuses everyone looks, from here, exactly
 			// like everything working: the widget simply never answers. Surface it.
 			$origin_refused = get_option( 'ks_concierge_origin_refused', array() );
@@ -672,9 +692,6 @@ class Ks_Concierge_Admin {
 					);
 					?>
 				</p></div>
-			<?php endif; ?>
-			<?php if ( get_transient( 'ks_concierge_settings_saved' ) ) : delete_transient( 'ks_concierge_settings_saved' ); ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( '設定を保存しました。', 'kashiwazaki-seo-concierge' ); ?></p></div>
 			<?php endif; ?>
 			<?php
 			// A manual rebuild processes one batch inline and hands the rest to cron,
@@ -863,7 +880,7 @@ class Ks_Concierge_Admin {
 				$this->field_select( 'chat_provider', __( '回答AI：使うサービス', 'kashiwazaki-seo-concierge' ), $s['chat_provider'], $chat_provider_opts, __( '回答文を作る回答AIに使うサービス。OpenAI・GLM・Ollama Cloud などから選べます。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_text( 'chat_api_base', __( '回答AI：接続先URL', 'kashiwazaki-seo-concierge' ), (string) $s['chat_api_base'], ( 'custom' === $s['chat_provider'] ) ? '' : Ks_Concierge_Settings::provider_default_base( $s['chat_provider'], 'chat' ), __( '回答AIの接続先。OpenAI・GLM・Ollama Cloud なら空欄でOK（既定URLが自動で使われ、今後変わっても追従します）。カスタム (OpenAI互換) では必須です。ローカルの Ollama は http://localhost:11434/v1 のように入力します。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_password( 'chat_api_key', __( '回答AI：APIキー', 'kashiwazaki-seo-concierge' ), Ks_Concierge_Settings::has_stored_key( 'chat' ), __( '回答AIサービスのAPIキー。ローカルOllama以外は必須です。キーは上で選んだサービスごとに保存されるので、サービスを切り替えたら、そのサービスのキーを一度入力してください。保存後は表示されません（入力した時だけ更新）。', 'kashiwazaki-seo-concierge' ) );
-				$this->field_model( 'chat_model', __( '回答AI：モデル名', 'kashiwazaki-seo-concierge' ), $s['chat_model'], 'chat', __( '使うモデルの名前。「モデル一覧を取得」を押すと、保存済みのサービス・APIキーで現在使えるモデルを取り寄せて選べます（OpenAI・GLM・Ollama Cloud 共通）。一覧にない名前を直接入力することもできます。OpenAIなら gpt-4o-mini（安価・高速）が無難です。', 'kashiwazaki-seo-concierge' ) );
+				$this->field_model( 'chat_model', __( '回答AI：モデル名', 'kashiwazaki-seo-concierge' ), $s['chat_model'], 'chat', __( '使うモデルの名前。「モデル一覧を取得」を押すと、保存済みのサービス・APIキーで現在使えるモデルを取り寄せて選べます（OpenAI・GLM・Ollama Cloud 共通）。一覧にない名前を直接入力することもできます。OpenAIなら gpt-6-luna（安価・高速）が無難です。', 'kashiwazaki-seo-concierge' ) );
 				$this->field_select( 'chat_structured_mode', __( '回答の出力形式（上級者向け）', 'kashiwazaki-seo-concierge' ), $s['chat_structured_mode'], array(
 					'auto'        => __( '自動（おすすめ）', 'kashiwazaki-seo-concierge' ),
 					'json_schema' => 'json_schema (strict)',

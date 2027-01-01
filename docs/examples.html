@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>目的別の設定例 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li class="active"><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>目的別の設定例</h1>
+        <p class="lead">よくある目的ごとに、どこをどう設定するかをまとめました。数字は目安です。まずそのまま入れて、使いながら直してください。</p>
+        <h2>とにかく早く使い始めたい</h2>
+        <table>
+            <thead><tr><th>タブ</th><th>項目</th><th>入れるもの</th></tr></thead>
+            <tbody>
+                <tr><td>一般</td><td>サイトマップのURL</td><td><code style="overflow-wrap:anywhere">https://あなたのサイト/wp-sitemap.xml</code></td></tr>
+                <tr><td>AI・モデル</td><td>検索AI・回答AIのAPIキー</td><td>OpenAI の同じキー</td></tr>
+                <tr><td>インデックス</td><td>今すぐ再構築</td><td>1回押す</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/31-general-sitemap_url-input.png" alt="入れるのは、この欄とAPIキーだけです。" class="lightbox-trigger" loading="lazy"><figcaption>入れるのは、この欄とAPIキーだけです。</figcaption></figure>
+        <h2>料金をできるだけ抑えたい</h2>
+        <table>
+            <thead><tr><th>タブ</th><th>項目</th><th>設定</th></tr></thead>
+            <tbody>
+                <tr><td>AI・モデル</td><td>回答AI：モデル名</td><td>gpt-6-luna</td></tr>
+                <tr><td>AI・モデル</td><td>検索する候補ページ数</td><td>5</td></tr>
+                <tr><td>プライバシー・安全</td><td>1日の上限金額</td><td>1</td></tr>
+                <tr><td>プライバシー・安全</td><td>1か月の上限金額</td><td>10</td></tr>
+                <tr><td>プライバシー・安全</td><td>質問の最大文字数</td><td>200</td></tr>
+                <tr><td>インデックス</td><td>自動更新の間隔</td><td>毎週</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/31-ai-candidate_count-input.png" alt="候補ページ数の欄（写真は初めの値の10）。" class="lightbox-trigger" loading="lazy"><figcaption>候補ページ数の欄（写真は初めの値の10）。</figcaption></figure>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 候補を減らしすぎると、正しいページが漏れます。変えたら必ずサンドボックスで試してください。</p></div>
+        <h2>病院・法律・お金の相談など、個人情報に気をつけたい</h2>
+        <table>
+            <thead><tr><th>タブ</th><th>項目</th><th>設定</th></tr></thead>
+            <tbody>
+                <tr><td>プライバシー・安全</td><td>個人情報が含まれた時の動作</td><td>送信せず定型文で応答</td></tr>
+                <tr><td>プライバシー・安全</td><td>送信前に同意を求める</td><td>有効</td></tr>
+                <tr><td>プライバシー・安全</td><td>訪問者のIPアドレスとブラウザを記録する</td><td>無効</td></tr>
+                <tr><td>プライバシー・安全</td><td>ログの保存日数</td><td>30</td></tr>
+                <tr><td>AI・モデル</td><td>AIへの指示文</td><td>診断や法律の判断はせず、窓口を案内してください。</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-pii_mode-input.png" alt="「送信せず定型文で応答」を選んだところ。" class="lightbox-trigger" loading="lazy"><figcaption>「送信せず定型文で応答」を選んだところ。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/172-dialog-consent.png" alt="送信前の同意の確認。" class="lightbox-trigger" loading="lazy"><figcaption>送信前の同意の確認。</figcaption></figure>
+        <h2>お店・教室の受付にしたい</h2>
+        <table>
+            <thead><tr><th>タブ</th><th>項目</th><th>設定</th></tr></thead>
+            <tbody>
+                <tr><td>表示</td><td>ボタンの文言</td><td>ご予約・ご質問はこちら</td></tr>
+                <tr><td>表示</td><td>質問の例</td><td>料金・予約の方法・場所</td></tr>
+                <tr><td>インデックス</td><td>優先して表示するURL</td><td><code style="overflow-wrap:anywhere">/price/</code>・<code style="overflow-wrap:anywhere">/contact/</code>・<code style="overflow-wrap:anywhere">/access/</code></td></tr>
+                <tr><td>AI・モデル</td><td>AIへの指示文</td><td>受付として、やさしい言葉で答えてください。</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/96-nice-open.png" alt="設定した後の画面。" class="lightbox-trigger" loading="lazy"><figcaption>設定した後の画面。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-index-priority_rules-input.png" alt="大事なページを登録したところ。" class="lightbox-trigger" loading="lazy"><figcaption>大事なページを登録したところ。</figcaption></figure>
+        <h2>ブログ・ニュースで、新しい記事を案内したい</h2>
+        <table>
+            <thead><tr><th>タブ</th><th>項目</th><th>設定</th></tr></thead>
+            <tbody>
+                <tr><td>インデックス</td><td>自動更新の間隔</td><td>1日2回 か 毎時</td></tr>
+                <tr><td>インデックス</td><td>検索から除外するURL</td><td><code style="overflow-wrap:anywhere">/tag/</code>・<code style="overflow-wrap:anywhere">/category/</code>・<code style="overflow-wrap:anywhere">/author/</code></td></tr>
+                <tr><td>表示</td><td>質問の例</td><td>最新の記事は？</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/31-index-exclude_rules-input.png" alt="一覧のページを外したところ。" class="lightbox-trigger" loading="lazy"><figcaption>一覧のページを外したところ。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/118-visitor-latest.png" alt="「最新の」と聞かれると、更新日の新しいページを優先します。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>「最新の」と聞かれると、更新日の新しいページを優先します。</figcaption></figure>
+        <h2>いたずらや大量の質問を止めたい</h2>
+        <table>
+            <thead><tr><th>タブ</th><th>項目</th><th>設定</th></tr></thead>
+            <tbody>
+                <tr><td>プライバシー・安全</td><td>連投制限：回数</td><td>5</td></tr>
+                <tr><td>プライバシー・安全</td><td>連投制限：時間（秒）</td><td>60</td></tr>
+                <tr><td>プライバシー・安全</td><td>1日の問い合わせ回数の上限</td><td>2000</td></tr>
+                <tr><td>プライバシー・安全</td><td>禁止ワード</td><td>困っている言葉</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-rate_limit-input.png" alt="連投制限の回数を減らしたところ。" class="lightbox-trigger" loading="lazy"><figcaption>連投制限の回数を減らしたところ。</figcaption></figure>
+        <h2>一部のページだけで試したい</h2>
+        <p>「表示」タブの「チャットを表示するページ」を「トップページのみ」にして、様子を見ます。問題が無ければ「全ページ」に戻します。</p>
+        <figure class="screenshot"><img src="images/screenshots/98-display-places.png" alt="出すページの範囲。" class="lightbox-trigger" loading="lazy"><figcaption>出すページの範囲。</figcaption></figure>
+
+        <nav class="page-nav">
+            <a href="sandbox.html">&laquo; サンドボックス</a>
+            <a href="maintenance.html">更新・無効化・削除 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

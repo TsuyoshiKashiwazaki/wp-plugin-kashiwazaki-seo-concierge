@@ -73,6 +73,12 @@ class Ks_Concierge_OpenAI {
 	/**
 	 * Approximate per-1K-token pricing in USD (input/output) for estimation.
 	 *
+	 * Standard short-context rates from https://developers.openai.com/api/docs/pricing
+	 * (2027-01-01). A model missing here is charged at the unknown-model rate in
+	 * price_for(), which is off in either direction: about 90 times too high for
+	 * gpt-6-luna, so the spend cap closes the widget on a few cents of real use,
+	 * and too low for the "pro" models.
+	 *
 	 * @var array<string,array{in:float,out:float}>
 	 */
 	protected static $pricing = array(
@@ -83,6 +89,94 @@ class Ks_Concierge_OpenAI {
 		'text-embedding-3-large' => array(
 			'in'  => 0.00013,
 			'out' => 0.0,
+		),
+		'gpt-6.3-astra'          => array(
+			'in'  => 0.008,
+			'out' => 0.04,
+		),
+		'gpt-6.2-astra'          => array(
+			'in'  => 0.008,
+			'out' => 0.04,
+		),
+		'gpt-6.2-sol'            => array(
+			'in'  => 0.002,
+			'out' => 0.01,
+		),
+		'gpt-6.1-sol'            => array(
+			'in'  => 0.002,
+			'out' => 0.01,
+		),
+		'gpt-6.1-terra'          => array(
+			'in'  => 0.001,
+			'out' => 0.005,
+		),
+		'gpt-6-astra'            => array(
+			'in'  => 0.01,
+			'out' => 0.05,
+		),
+		'gpt-6-sol'              => array(
+			'in'  => 0.002,
+			'out' => 0.01,
+		),
+		'gpt-6-luna'             => array(
+			'in'  => 0.0001,
+			'out' => 0.0005,
+		),
+		'gpt-5.6-sol'            => array(
+			'in'  => 0.005,
+			'out' => 0.03,
+		),
+		'gpt-5.6-terra'          => array(
+			'in'  => 0.002,
+			'out' => 0.012,
+		),
+		'gpt-5.6-luna'           => array(
+			'in'  => 0.0002,
+			'out' => 0.0012,
+		),
+		'gpt-5.5'                => array(
+			'in'  => 0.005,
+			'out' => 0.03,
+		),
+		'gpt-5.5-pro'            => array(
+			'in'  => 0.03,
+			'out' => 0.18,
+		),
+		'gpt-5.4'                => array(
+			'in'  => 0.0025,
+			'out' => 0.015,
+		),
+		'gpt-5.4-pro'            => array(
+			'in'  => 0.03,
+			'out' => 0.18,
+		),
+		'gpt-5.4-mini'           => array(
+			'in'  => 0.00075,
+			'out' => 0.0045,
+		),
+		'gpt-5.4-nano'           => array(
+			'in'  => 0.0002,
+			'out' => 0.00125,
+		),
+		'gpt-5.2'                => array(
+			'in'  => 0.00175,
+			'out' => 0.014,
+		),
+		'gpt-5.2-pro'            => array(
+			'in'  => 0.021,
+			'out' => 0.168,
+		),
+		'gpt-5.1'                => array(
+			'in'  => 0.00125,
+			'out' => 0.01,
+		),
+		'gpt-4.1'                => array(
+			'in'  => 0.002,
+			'out' => 0.008,
+		),
+		'gpt-4.1-mini'           => array(
+			'in'  => 0.0004,
+			'out' => 0.0016,
 		),
 		'gpt-4o-mini'            => array(
 			'in'  => 0.00015,
@@ -484,6 +578,40 @@ class Ks_Concierge_OpenAI {
 	}
 
 	/**
+	 * Add the reasoning-effort setting to a chat request body, where one is needed.
+	 *
+	 * gpt-6-luna reasons at "medium" unless told otherwise, and reasoning tokens
+	 * are billed as output and count against max_completion_tokens. Under the
+	 * ceiling above, a reply can therefore spend the whole allowance thinking and
+	 * come back empty, which the visitor sees as "no page found". Picking a page
+	 * from a short list does not need it, so the model is asked to answer directly,
+	 * as the non-reasoning model it replaces did.
+	 *
+	 * Sent only for the model documented to accept "none": others reject that
+	 * value (gpt-6.2-sol) or the whole parameter (gpt-4.x, compatible endpoints).
+	 *
+	 * @param array  $body     Request body.
+	 * @param string $model    Model id.
+	 * @param string $provider Provider id.
+	 * @return array
+	 */
+	protected static function with_reasoning_effort( array $body, $model, $provider ) {
+		$effort = ( 'openai' === $provider && 'gpt-6-luna' === $model ) ? 'none' : '';
+		/**
+		 * Filter the reasoning_effort sent with a chat request; '' sends none.
+		 *
+		 * @param string $effort   none|low|medium|high|… or ''.
+		 * @param string $model    Model id.
+		 * @param string $provider Provider id.
+		 */
+		$effort = (string) apply_filters( 'ks_concierge_chat_reasoning_effort', $effort, $model, $provider );
+		if ( '' !== $effort ) {
+			$body['reasoning_effort'] = $effort;
+		}
+		return $body;
+	}
+
+	/**
 	 * Call Chat Completions for the chat role/provider, requesting JSON output
 	 * according to chat_structured_mode (auto|json_schema|json_object|none).
 	 *
@@ -494,7 +622,7 @@ class Ks_Concierge_OpenAI {
 	 */
 	public static function chat_structured( array $messages, array $schema, $name = 'ks_concierge_answer' ) {
 		$provider = Ks_Concierge_Settings::get_provider( 'chat' );
-		$model    = (string) Ks_Concierge_Settings::get( 'chat_model', 'gpt-4o-mini' );
+		$model    = (string) Ks_Concierge_Settings::get( 'chat_model', Ks_Concierge_Settings::DEFAULT_CHAT_MODEL );
 		$mode     = (string) Ks_Concierge_Settings::get( 'chat_structured_mode', 'auto' );
 		if ( 'auto' === $mode ) {
 			$mode = ( 'openai' === $provider ) ? 'json_schema' : 'json_object';
@@ -505,6 +633,7 @@ class Ks_Concierge_OpenAI {
 			'messages' => $messages,
 		);
 		$body = self::with_output_cap( $body, $model, $provider );
+		$body = self::with_reasoning_effort( $body, $model, $provider );
 		if ( 'json_schema' === $mode ) {
 			$body['response_format'] = array(
 				'type'        => 'json_schema',
@@ -555,20 +684,18 @@ class Ks_Concierge_OpenAI {
 	 * @return string|WP_Error Reply text, or WP_Error.
 	 */
 	public static function chat_text( array $messages ) {
-		$model    = (string) Ks_Concierge_Settings::get( 'chat_model', 'gpt-4o-mini' );
+		$model    = (string) Ks_Concierge_Settings::get( 'chat_model', Ks_Concierge_Settings::DEFAULT_CHAT_MODEL );
 		$provider = Ks_Concierge_Settings::get_provider( 'chat' );
-		$response = self::request(
-			'/chat/completions',
-			self::with_output_cap(
-				array(
-					'model'    => $model,
-					'messages' => $messages,
-				),
-				$model,
-				$provider
+		$body     = self::with_output_cap(
+			array(
+				'model'    => $model,
+				'messages' => $messages,
 			),
-			'chat'
+			$model,
+			$provider
 		);
+		$body     = self::with_reasoning_effort( $body, $model, $provider );
+		$response = self::request( '/chat/completions', $body, 'chat' );
 		if ( is_wp_error( $response ) ) {
 			return $response;
 		}

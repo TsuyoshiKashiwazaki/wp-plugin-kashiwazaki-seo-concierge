@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>料金の上限 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li class="active"><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>料金の上限</h1>
+        <p class="lead">「プライバシー・安全」タブの①の部分です。AIの使いすぎを、金額・回数・トークンの上限で止めます。</p>
+        <figure class="screenshot"><img src="images/screenshots/21-privacy-map.png" alt="「プライバシー・安全」タブ。①が料金の上限、②と③は 不正利用と個人情報 です。" class="lightbox-trigger" loading="lazy"><figcaption>「プライバシー・安全」タブ。①が料金の上限、②と③は <a href="privacy-safety.html">不正利用と個人情報</a> です。</figcaption></figure>
+        <figure class="infographic"><img src="images/infographics/limits.png" alt="上限に達すると、AIの呼び出しが止まります。" class="lightbox-trigger" loading="lazy"><figcaption>上限に達すると、AIの呼び出しが止まります。</figcaption></figure>
+        <h2 id="example">料金の目安</h2>
+        <p>OpenAI の初めの設定（text-embedding-3-small と gpt-6-luna）での計算です。2027年1月1日時点の単価を使っています。</p>
+        <table>
+            <thead><tr><th>場面</th><th>計算</th><th>目安</th></tr></thead>
+            <tbody>
+                <tr><td>質問1回</td><td>入力2,000トークン、出力150トークンとして</td><td>約0.0003ドル</td></tr>
+                <tr><td>質問1,000回</td><td>上の1,000倍</td><td>約0.3ドル</td></tr>
+                <tr><td>1,000ページの索引を作る</td><td>1ページ800トークンとして</td><td>約0.02ドル</td></tr>
+            </tbody>
+        </table>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 実際の料金は、質問の長さ・候補のページ数・モデルで変わります。正しい金額は、サービスの画面（OpenAI なら <a href="https://platform.openai.com/usage" target="_blank" rel="noopener">利用状況</a>）で見てください。単価は <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener">公式の料金表</a> にあります。</p></div>
+        <h2 id="day">1日の上限金額（USD）</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>5</td><td>0以上の金額（米ドル）。0は無制限</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-cost_limit_daily-help.png" alt="「1日の上限金額（USD）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「1日の上限金額（USD）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-cost_limit_daily-input.png" alt="「1日の上限金額（USD）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「1日の上限金額（USD）」の入力例。</figcaption></figure>
+        <h2 id="month">1か月の上限金額（USD）</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>50</td><td>0以上の金額（米ドル）。0は無制限</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-cost_limit_monthly-help.png" alt="「1か月の上限金額（USD）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「1か月の上限金額（USD）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-cost_limit_monthly-input.png" alt="「1か月の上限金額（USD）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「1か月の上限金額（USD）」の入力例。</figcaption></figure>
+        <div class="callout callout-tip"><p><strong>おすすめ</strong> — 初めは1日5ドル・1か月50ドルのままで始め、1か月使ってから、実際の金額に合わせて下げるのがおすすめです。</p></div>
+        <h2 id="count">1日の問い合わせ回数の上限</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>10000</td><td>0以上の数。0は無制限</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-request_limit_daily-help.png" alt="「1日の問い合わせ回数の上限」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「1日の問い合わせ回数の上限」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-request_limit_daily-input.png" alt="「1日の問い合わせ回数の上限」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「1日の問い合わせ回数の上限」の入力例。</figcaption></figure>
+        <p>AIを呼んだ回数を数えます。質問1つで、検索AIと回答AIの2回になります。索引づくりと、失敗したときのやり直しも数えます。10,000回なら、質問で約5,000回分です。</p>
+        <h2 id="hour">1時間あたりの上限（自動計算）</h2>
+        <p>1日の上限の6分の1が、自動で決まります。短い時間に1日分を使い切らないためです。変える欄はありません。</p>
+        <figure class="screenshot"><img src="images/screenshots/130-privacy-hourly.png" alt="1日の上限が10,000回のとき、1時間は1,667回です。" class="lightbox-trigger" loading="lazy"><figcaption>1日の上限が10,000回のとき、1時間は1,667回です。</figcaption></figure>
+        <h2 id="count-month">1か月の問い合わせ回数の上限</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>200000</td><td>0以上の数。0は無制限</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-request_limit_monthly-help.png" alt="「1か月の問い合わせ回数の上限」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「1か月の問い合わせ回数の上限」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-request_limit_monthly-input.png" alt="「1か月の問い合わせ回数の上限」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「1か月の問い合わせ回数の上限」の入力例。</figcaption></figure>
+        <h2 id="token">1日のトークン上限（上級者）</h2>
+        <p>トークンは、AIが文章を数える単位です。定額のサービス（Ollama Cloud など）や、単価の分からないサービスでは、金額の上限が効きません。そのときの歯止めです。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>200000</td><td>0以上の数。0は無制限</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-token_limit_daily-help.png" alt="「1日のトークン上限（上級者）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「1日のトークン上限（上級者）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-token_limit_daily-input.png" alt="「1日のトークン上限（上級者）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「1日のトークン上限（上級者）」の入力例。</figcaption></figure>
+        <h2 id="token-month">1か月のトークン上限（上級者）</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>5000000</td><td>0以上の数。0は無制限</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-privacy-token_limit_monthly-help.png" alt="「1か月のトークン上限（上級者）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「1か月のトークン上限（上級者）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-token_limit_monthly-input.png" alt="「1か月のトークン上限（上級者）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「1か月のトークン上限（上級者）」の入力例。</figcaption></figure>
+        <table>
+            <thead><tr><th>使うサービス</th><th>効く上限</th></tr></thead>
+            <tbody>
+                <tr><td>OpenAI</td><td>金額・回数</td></tr>
+                <tr><td>GLM (Z.AI)</td><td>金額・回数</td></tr>
+                <tr><td>Ollama Cloud・単価が0のカスタム</td><td>回数・トークン</td></tr>
+                <tr><td>単価を入れたカスタム</td><td>金額・回数</td></tr>
+            </tbody>
+        </table>
+        <div class="callout callout-note"><p><strong>補足</strong> — OpenAI や GLM でも、単価の分からないモデルを選ぶと、トークンの上限が効くことがあります。</p></div>
+        <div class="callout callout-warning"><p><strong>注意</strong> — Ollama Cloud では、初めの値の1日20万トークンは、質問およそ90回分です（1回2,150トークンとして）。質問が多いサイトでは、数を増やしてください。</p></div>
+        <h2>上限に達したとき</h2>
+        <p>チャットは消えません。AIを使わない決まった文に変わります。管理画面には、次のお知らせが出ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/59-ai-err-limit.png" alt="上限に達したときのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>上限に達したときのお知らせ。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/84-visitor-fallback.png" alt="そのとき、訪問者に出る画面の例。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>そのとき、訪問者に出る画面の例。</figcaption></figure>
+        <p>日の上限は次の日に、月の上限は次の月に戻ります。日付は世界の標準の時刻（UTC）で数えるので、日本では朝9時に切りかわります。急ぐときは、上限の数字を上げて保存してください。</p>
+        <h2>すべて0にしたとき</h2>
+        <figure class="screenshot"><img src="images/screenshots/132-privacy-unlimited.png" alt="金額とトークンの上限がすべて0のときのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>金額とトークンの上限がすべて0のときのお知らせ。</figcaption></figure>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 金額もトークンも0にすると、歯止めが弱くなります。どちらかには必ず数字を入れてください。</p></div>
+
+        <nav class="page-nav">
+            <a href="display-place.html">&laquo; 出すページとGA4</a>
+            <a href="privacy-safety.html">不正利用と個人情報 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

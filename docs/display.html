@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>表示カスタマイズ - Kashiwazaki SEO Concierge マニュアル</title>
+    <title>チャットの見た目 - Kashiwazaki SEO Concierge マニュアル</title>
     <link rel="stylesheet" href="css/style.css?v=1">
 </head>
 <body>
@@ -11,102 +11,143 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.4</span>
+            <span class="version">v1.0.5</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
+            <li class="section-label">はじめに</li>
             <li><a href="index.html">概要</a></li>
-            <li><a href="concepts.html">仕組みと用語</a></li>
-            <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="ai-settings.html">AI・モデル設定</a></li>
-            <li><a href="index-settings.html">インデックス（索引）</a></li>
-            <li><a href="display.html">表示カスタマイズ</a></li>
-            <li><a href="privacy-safety.html">プライバシー・安全</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li class="active"><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
             <li><a href="analytics.html">分析</a></li>
-            <li><a href="troubleshooting.html">トラブル・FAQ</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
     <main class="content">
-        <h1>表示カスタマイズ</h1>
-
-        <p class="lead">「表示」タブでは、チャットの見た目や文言を自由に変えられます。難しい設定はなく、文字や色を入力するだけです。</p>
-
-        <figure class="screenshot">
-            <img src="images/screenshots/04-display.png" alt="表示タブ" class="lightbox-trigger">
-            <figcaption>「表示」タブ。各項目の「?」マークで説明が出ます</figcaption>
-        </figure>
-
-        <h2>設定できる項目</h2>
+        <h1>チャットの見た目</h1>
+        <p class="lead">「表示」タブで、チャットの文字・色・アイコンを変えます。保存すると、すぐサイトに出ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/21-display-map.png" alt="「表示」タブ。⑦と⑧は 出すページとGA4 で説明します。" class="lightbox-trigger" loading="lazy"><figcaption>「表示」タブ。⑦と⑧は <a href="display-place.html">出すページとGA4</a> で説明します。</figcaption></figure>
+        <figure class="infographic"><img src="images/infographics/widget-parts.png" alt="どの設定が、画面のどこに出るか。" class="lightbox-trigger" loading="lazy"><figcaption>どの設定が、画面のどこに出るか。</figcaption></figure>
+        <h2>使う前と使った後</h2>
+        <figure class="screenshot"><img src="images/screenshots/90-visitor-page.png" alt="何も変えていないとき。" class="lightbox-trigger" loading="lazy"><figcaption>何も変えていないとき。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/95-nice-closed.png" alt="文字・色を変えた後。" class="lightbox-trigger" loading="lazy"><figcaption>文字・色を変えた後。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/92-panel-default.png" alt="何も変えていないときのチャット画面。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>何も変えていないときのチャット画面。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/110-visitor-parts.png" alt="すべて設定した後のチャット画面。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>すべて設定した後のチャット画面。</figcaption></figure>
+        <h2 id="tab-label">チャットを開くボタンの文言</h2>
         <table>
-            <thead><tr><th style="width:30%;">項目</th><th>説明</th></tr></thead>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
             <tbody>
-                <tr><td>チャットを開くボタンの文言</td><td>画面右下のボタンの文字。空欄なら「なにかお探しですか？」になります。</td></tr>
-                <tr><td>チャット画面のタイトル</td><td>チャットを開いたとき上部に出る見出し。空欄なら「Kashiwazaki SEO Concierge」。例:「〇〇をご案内いたします。」</td></tr>
-                <tr><td>回答アイコン画像</td><td>ボットの回答の横に出すアイコン。ロボットの絵でも、ご自身の顔写真でもOK。「メディアから選択」で画像を選べます。空欄なら表示されません。</td></tr>
-                <tr><td>テーマカラー</td><td>チャットの色。<code>#1e73be</code> のような「#」付きのカラーコードで指定します。</td></tr>
-                <tr><td>最初に表示するあいさつ</td><td>チャットを開いたとき最初に出るメッセージ。</td></tr>
-                <tr><td>質問の例（クリックで送信）</td><td>入力欄の上に出す質問例。1行に1つ。訪問者がクリックするとその質問が送られます。</td></tr>
-                <tr><td>チャットを表示するページ</td><td>全ページ／トップページのみ／個別の投稿・固定ページのみ、から選べます。通常は「全ページ」でOK。</td></tr>
-                <tr><td>GA4 測定ID（任意）</td><td>Googleアナリティクス4で利用状況を計測する場合のID（<code>G-XXXXXXX</code>）。不要なら空欄でOK。</td></tr>
+                <tr><td>空欄（「なにかお探しですか？」と出ます）</td><td>文字</td><td>保存した時から</td></tr>
             </tbody>
         </table>
-
-        <h2>回答アイコン画像の設定手順</h2>
-        <div class="step">
-            <span class="step-number">1</span>
-            <div class="step-body"><p>「回答アイコン画像」の「メディアから選択」ボタンを押します。</p></div>
-        </div>
-        <div class="step">
-            <span class="step-number">2</span>
-            <div class="step-body"><p>WordPressのメディアライブラリから画像を選ぶ（または新しくアップロード）。正方形の画像がおすすめです。</p></div>
-        </div>
-        <div class="step">
-            <span class="step-number">3</span>
-            <div class="step-body"><p>プレビューを確認して「設定を保存」。チャットの回答の横に表示されます。</p></div>
-        </div>
-
-        <h2>パソコンでの表示</h2>
-        <p>パソコン（広い画面）では、右下に文言入りの横長ボタン（ピル型）が表示されます。クリックするとチャットが開きます。</p>
-        <figure class="screenshot">
-            <img src="images/screenshots/20-widget-pill.png" alt="PCでの横長チャットボタン" class="lightbox-trigger">
-            <figcaption>パソコンでは文言入りの横長ボタンが右下に出ます</figcaption>
-        </figure>
-
-        <h2>スマートフォンでの表示</h2>
-        <p>画面幅が狭いスマホでは、横長のボタンだと他の固定ボタン（ページトップへ戻る等）と重なってしまいます。そこでスマホでは、自動的に<strong>小さな丸い「💁」ボタン</strong>になり、タップするとチャットがふわっと開きます。設定は不要で、自動で切り替わります。</p>
-        <figure class="screenshot">
-            <img src="images/screenshots/22-widget-mobile.png" alt="スマホでの小さな💁タブ表示" class="lightbox-trigger">
-            <figcaption>スマホでは右下に小さな「💁」ボタンが出ます（タップで展開）</figcaption>
-        </figure>
-
-        <h2>（任意）GA4で記録されるイベント</h2>
-        <p>「GA4 測定ID」を設定すると、チャットの利用状況がGoogleアナリティクス4（GA4）に記録されます（プラグインが新しい計測タグを読み込むことはなく、サイトに既にあるGoogleタグを利用します）。GA4で次のイベント名を探すと、利用状況を確認できます。</p>
+        <figure class="screenshot"><img src="images/screenshots/30-display-tab_label-help.png" alt="「チャットを開くボタンの文言」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「チャットを開くボタンの文言」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-display-tab_label-input.png" alt="「チャットを開くボタンの文言」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「チャットを開くボタンの文言」の入力例。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/91-button-default.png" alt="空欄のとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>空欄のとき。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/93-button-tab_label.png" alt="「陶芸のご質問はこちら」と入れたとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>「陶芸のご質問はこちら」と入れたとき。</figcaption></figure>
+        <div class="callout callout-note"><p><strong>補足</strong> — スマホでは文字は出ず、丸いボタンだけになります。</p></div>
+        <p>長いとボタンも横に長くなります。15文字くらいまでがおすすめです。</p>
+        <h2 id="widget-title">チャット画面のタイトル</h2>
         <table>
-            <thead><tr><th>イベント名</th><th>記録されるタイミング</th></tr></thead>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
             <tbody>
-                <tr><td><code>ks_concierge_open</code></td><td>訪問者がチャットを開いた</td></tr>
-                <tr><td><code>ks_concierge_ask</code></td><td>訪問者が質問を送信した</td></tr>
-                <tr><td><code>ks_concierge_click</code></td><td>案内された候補ページのリンクをクリックした</td></tr>
-                <tr><td><code>ks_concierge_fallback</code></td><td>該当ページが見つからず「該当なし」案内になった</td></tr>
+                <tr><td>空欄（「Kashiwazaki SEO Concierge」と出ます）</td><td>文字</td><td>保存した時から</td></tr>
             </tbody>
         </table>
-        <div class="callout callout-note">
-            <p>GA4の「リアルタイム」または「エンゲージメント &gt; イベント」で <code>ks_concierge_</code> を探すと一覧できます。質問文などの個人情報は送られず、イベント名のみが記録されます。GA4を使っていない場合は、この設定は空欄のままで問題ありません。</p>
-        </div>
+        <figure class="screenshot"><img src="images/screenshots/30-display-widget_title-help.png" alt="「チャット画面のタイトル」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「チャット画面のタイトル」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-display-widget_title-input.png" alt="「チャット画面のタイトル」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「チャット画面のタイトル」の入力例。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/94-panel-widget_title.png" alt="「ひだまり陶芸教室のご案内」と入れたとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>「ひだまり陶芸教室のご案内」と入れたとき。</figcaption></figure>
+        <div class="callout callout-tip"><p><strong>おすすめ</strong> — 空欄だとプラグインの名前が出ます。お店やサイトの名前を入れてください。</p></div>
+        <h2 id="avatar">回答アイコン画像</h2>
+        <p>答えの横に出る、丸い小さな画像です。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄（出ません）</td><td>画像のURL</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-display-bot_avatar-help.png" alt="「回答アイコン画像」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「回答アイコン画像」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-display-bot_avatar-input.png" alt="「回答アイコン画像」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「回答アイコン画像」の入力例。</figcaption></figure>
+        <h3>画像を選ぶ</h3>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「メディアから選択」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/99-display-avatar-button.png" alt="「メディアから選択」を押します。" class="lightbox-trigger" loading="lazy"><figcaption>「メディアから選択」を押します。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>画像を選んで「選択」を押します。新しい画像をアップロードすることもできます。</p>        <figure class="screenshot"><img src="images/screenshots/100-display-media.png" alt="画像を選ぶ画面。" class="lightbox-trigger" loading="lazy"><figcaption>画像を選ぶ画面。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>欄にURLと小さな見本が出ます。「設定を保存」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/101-display-avatar-chosen.png" alt="画像を選んだところ。" class="lightbox-trigger" loading="lazy"><figcaption>画像を選んだところ。</figcaption></figure></div></div>
+        <figure class="screenshot"><img src="images/screenshots/94-panel-bot_avatar.png" alt="チャットでの見え方。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>チャットでの見え方。</figcaption></figure>
+        <p>丸く切り抜かれるので、正方形の画像が向いています。やめるときは「削除」を押して保存します。</p>
+        <h2 id="color">テーマカラー</h2>
+        <p>ボタン・タイトルの帯・送信ボタンの色です。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>#1e73be（青）</td><td>「#」から始まる6けたの色の番号</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-display-accent_color-help.png" alt="「テーマカラー」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「テーマカラー」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-display-accent_color-input.png" alt="「テーマカラー」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「テーマカラー」の入力例。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/93-button-accent_color.png" alt="茶色（#a5632f）にしたボタン。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>茶色（#a5632f）にしたボタン。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/94-panel-accent_color.png" alt="茶色にしたチャット画面。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>茶色にしたチャット画面。</figcaption></figure>
+        <div class="callout callout-note"><p><strong>補足</strong> — 番号の形が正しくないと、初めの青に戻ります。文字は白なので、うすい色にすると読みにくくなります。</p></div>
+        <h2 id="initial">最初に表示するあいさつ</h2>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄（「ご質問をどうぞ。サイト内の最適なページをご案内します。」と出ます）</td><td>文</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-display-initial_message-help.png" alt="「最初に表示するあいさつ」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「最初に表示するあいさつ」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-display-initial_message-input.png" alt="「最初に表示するあいさつ」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「最初に表示するあいさつ」の入力例。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/94-panel-initial_message.png" alt="あいさつを変えたとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>あいさつを変えたとき。</figcaption></figure>
+        <p>何を聞けるかを書いておくと、訪問者が質問しやすくなります。</p>
+        <h2 id="chips">質問の例（クリックで送信・1行に1つ）</h2>
+        <p>入力欄の上に出る、押すだけで送れる質問です。</p>
+        <table>
+            <thead><tr><th>初めの値</th><th>入れられるもの</th><th>いつ効くか</th></tr></thead>
+            <tbody>
+                <tr><td>空欄（出ません）</td><td>1行に1つの質問</td><td>保存した時から</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/30-display-suggest_chips-help.png" alt="「質問の例（クリックで送信・1行に1つ）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。" class="lightbox-trigger" loading="lazy"><figcaption>「質問の例（クリックで送信・1行に1つ）」の「?」にカーソルを合わせたところ。画面でも説明を読めます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-display-suggest_chips-input.png" alt="「質問の例（クリックで送信・1行に1つ）」の入力例。" class="lightbox-trigger" loading="lazy"><figcaption>「質問の例（クリックで送信・1行に1つ）」の入力例。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/94-panel-suggest_chips.png" alt="質問の例を3つ入れたとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>質問の例を3つ入れたとき。</figcaption></figure>
+        <ul>
+            <li>3つくらいが見やすい数です。</li>
+            <li>「サンドボックス」で、よい答えが出ることを確かめた質問を選んでください。</li>
+            <li>「分析」の <a href="analytics.html#popular">よく聞かれる質問</a> から選ぶのもおすすめです。</li>
+        </ul>
 
         <nav class="page-nav">
-            <a href="index-settings.html" class="prev">&laquo; インデックス（索引）</a>
-            <a href="privacy-safety.html" class="next">プライバシー・安全 &raquo;</a>
+            <a href="index-rules.html">&laquo; 自動更新と対象ページ</a>
+            <a href="display-place.html">出すページとGA4 &raquo;</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.4</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
         </footer>
     </main>
-
     <div class="lightbox"></div>
-
     <script src="js/manual.js?v=1"></script>
 </body>
 </html>

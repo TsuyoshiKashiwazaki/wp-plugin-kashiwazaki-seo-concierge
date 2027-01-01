@@ -96,11 +96,16 @@ class Ks_Concierge_Activator {
 			// possibly-stale schema.
 		}
 		set_transient( 'ks_concierge_migrating', 1, MINUTE_IN_SECONDS );
+		$from = (int) self::db_version(); // 0 on a fresh install.
 		try {
 			self::run_ddl();
 			self::backfill_v2();
 			self::migrate_api_keys();
 			self::migrate_page_languages();
+			if ( $from > 0 && $from < 10 ) {
+				self::migrate_retired_chat_model();
+				self::migrate_page_text();
+			}
 			// Recorded unconditionally: it tracks which migration steps have run,
 			// and they have. Whether the tables actually exist is checked above on
 			// every request and repaired on its own timer, so a failed dbDelta is
@@ -185,6 +190,67 @@ class Ks_Concierge_Activator {
 			update_option( Ks_Concierge_Settings::OPTION_KEY, $stored, false );
 			Ks_Concierge_Settings::flush_cache();
 		}
+	}
+
+	/**
+	 * Replace a saved answer-AI model that OpenAI is shutting down (v10).
+	 *
+	 * From the shutdown date every call with the old name fails, and the visitor
+	 * sees "no page found" for every question. Only an OpenAI model reached at
+	 * OpenAI's own address is touched: a relay or another service may go on
+	 * offering a model of the same name. The settings screen reports the change.
+	 *
+	 * @return void
+	 */
+	protected static function migrate_retired_chat_model() {
+		$stored = get_option( Ks_Concierge_Settings::OPTION_KEY, array() );
+		if ( ! is_array( $stored ) || empty( $stored['chat_model'] ) ) {
+			return;
+		}
+		$from     = (string) $stored['chat_model'];
+		$provider = isset( $stored['chat_provider'] ) ? (string) $stored['chat_provider'] : 'openai';
+		$base     = isset( $stored['chat_api_base'] ) ? trim( (string) $stored['chat_api_base'] ) : '';
+		$host     = strtolower( (string) wp_parse_url( $base, PHP_URL_HOST ) );
+		if ( 'openai' !== $provider || ! in_array( $from, Ks_Concierge_Settings::RETIRED_OPENAI_CHAT_MODELS, true ) ) {
+			return;
+		}
+		if ( '' !== $base && ! preg_match( '/(^|\.)openai\.com$/', $host ) ) {
+			return;
+		}
+		$stored['chat_model'] = Ks_Concierge_Settings::DEFAULT_CHAT_MODEL;
+		update_option( Ks_Concierge_Settings::OPTION_KEY, $stored, false );
+		Ks_Concierge_Settings::flush_cache();
+		update_option(
+			Ks_Concierge_Settings::MODEL_REPLACED_KEY,
+			array(
+				'from' => $from,
+				'to'   => Ks_Concierge_Settings::DEFAULT_CHAT_MODEL,
+			),
+			false
+		);
+	}
+
+	/**
+	 * Have every indexed page read again (v10).
+	 *
+	 * The stored text of pages indexed by an earlier version is mostly the title,
+	 * the site name and the menu, and a page is otherwise only read again when its
+	 * modification date moves. Pages described by llms.txt get their hash back
+	 * from the next discovery, which runs first, so they are not fetched; a page
+	 * whose text turns out the same is not embedded again.
+	 *
+	 * @return void
+	 */
+	protected static function migrate_page_text() {
+		global $wpdb;
+		$table = $wpdb->prefix . 'ks_concierge_pages';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$marked = (int) $wpdb->query( "UPDATE {$table} SET content_hash = '' WHERE content_hash <> ''" );
+		if ( $marked <= 0 ) {
+			return;
+		}
+		update_option( Ks_Concierge_Cache::RESTART_KEY, 1, false );
+		wp_schedule_single_event( time() + MINUTE_IN_SECONDS, Ks_Concierge_Cache::CRON_HOOK );
 	}
 
 	/**

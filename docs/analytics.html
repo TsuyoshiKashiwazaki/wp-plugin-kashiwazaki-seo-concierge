@@ -11,84 +11,142 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.4</span>
+            <span class="version">v1.0.5</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
+            <li class="section-label">はじめに</li>
             <li><a href="index.html">概要</a></li>
-            <li><a href="concepts.html">仕組みと用語</a></li>
-            <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="ai-settings.html">AI・モデル設定</a></li>
-            <li><a href="index-settings.html">インデックス（索引）</a></li>
-            <li><a href="display.html">表示カスタマイズ</a></li>
-            <li><a href="privacy-safety.html">プライバシー・安全</a></li>
-            <li><a href="analytics.html">分析</a></li>
-            <li><a href="troubleshooting.html">トラブル・FAQ</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li class="active"><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
     <main class="content">
         <h1>分析</h1>
-
-        <p class="lead">「分析」タブでは、訪問者がどんな質問をして、どのページが案内されたかを確認できます。これを見れば「足りないコンテンツ」や「人気のテーマ」が分かり、サイト改善に役立ちます。</p>
-
-        <figure class="screenshot">
-            <img src="images/screenshots/06-analytics.png" alt="分析タブ" class="lightbox-trigger">
-            <figcaption>「分析」タブ。集計と履歴を確認できます</figcaption>
-        </figure>
-
-        <h2>訪問者の質問と「管理者テスト」を分けて集計</h2>
-        <p>あなた自身がログインした状態でチャットを試した質問は「<strong>管理者テスト</strong>」として別枠で数えられ、訪問者の集計（人気質問・コンテンツギャップ）には<strong>含まれません</strong>。これにより、あなたの動作確認が実際の利用データを汚すことがありません。画面上部のカードに「訪問者の質問」と「管理者テスト」の件数が別々に表示されます。</p>
-
-        <h2>3つの集計</h2>
-        <div class="feature-cards">
-            <div class="feature-card">
-                <h3>よく聞かれる質問</h3>
-                <p>訪問者から多かった質問の上位。ニーズの高いテーマが分かります。</p>
-            </div>
-            <div class="feature-card">
-                <h3>ヒットしなかった質問</h3>
-                <p>適切なページを案内できなかった質問（コンテンツギャップ）。<strong>次に作るべき記事のヒント</strong>になります。</p>
-            </div>
-            <div class="feature-card">
-                <h3>質問と回答の履歴</h3>
-                <p>日時・種別・質問・回答・案内したURL・結果を一覧。20件ごとにページ送りできます。</p>
-            </div>
-        </div>
-
-        <h2>履歴の見方</h2>
+        <p class="lead">訪問者が何を聞いたか、答えられたか、どのページが押されたかを見る画面です。</p>
+        <figure class="screenshot"><img src="images/screenshots/154-analytics-top.png" alt="「分析」タブの上のほう。" class="lightbox-trigger" loading="lazy"><figcaption>「分析」タブの上のほう。</figcaption></figure>
+        <p>はじめは空です。質問が届くと、増えていきます。</p>
+        <figure class="screenshot"><img src="images/screenshots/140-analytics-empty.png" alt="まだ質問が無いとき。集計には「データがありません。」、履歴には「まだ履歴がありません。」と出ます。" class="lightbox-trigger" loading="lazy"><figcaption>まだ質問が無いとき。集計には「データがありません。」、履歴には「まだ履歴がありません。」と出ます。</figcaption></figure>
+        <h2 id="cards">質問の数</h2>
+        <figure class="screenshot"><img src="images/screenshots/142-analytics-cards.png" alt="2つの数字。" class="lightbox-trigger" loading="lazy"><figcaption>2つの数字。</figcaption></figure>
         <table>
-            <thead><tr><th style="width:20%;">列</th><th>説明</th></tr></thead>
+            <thead><tr><th>表示</th><th>数えるもの</th></tr></thead>
             <tbody>
-                <tr><td>日時</td><td>質問が行われた日時。</td></tr>
-                <tr><td>種別</td><td><span style="color:#1e7e34;font-weight:600;">訪問者</span>（実データ）か <span style="color:#b26a00;font-weight:600;">管理者テスト</span>（ログイン中のあなた）かを色付きで表示。<a href="privacy-safety.html">スパム対策</a>を有効にしている場合は、訪問者のIPアドレスとブラウザもここに表示されます。</td></tr>
-                <tr><td>質問・回答・案内したURL</td><td>訪問者の質問、ボットの回答、案内した候補ページ。訪問者が実際にクリックしたURLには緑の「✓」が付きます。</td></tr>
-                <tr><td>結果</td><td><span style="color:#1e7e34;font-weight:600;">回答</span>（案内できた）か <span style="color:#b32d2e;font-weight:600;">未ヒット</span>（該当なし）か。</td></tr>
+                <tr><td>訪問者の質問（実データ）</td><td>訪問者が送った質問</td></tr>
+                <tr><td>管理者テスト（ログイン中の質問）</td><td>管理者としてログインした人が、サイトやサンドボックスで送った質問</td></tr>
             </tbody>
         </table>
-
-        <h2>CSVエクスポート</h2>
-        <p>「すべてのログをCSVエクスポート」を押すと、履歴をCSVファイルとしてダウンロードできます。スプレッドシートなどで詳しく分析したいときに使います。</p>
-
-        <div class="callout callout-note">
-            <p>履歴は「<a href="privacy-safety.html">プライバシー・安全</a>」で設定した保存日数を過ぎると自動的に削除されます。古いものから消えるため、件数が無制限に増え続けることはありません。</p>
-        </div>
-        <div class="callout callout-tip">
-            <p><strong>活用のヒント</strong>：「ヒットしなかった質問」に同じテーマが何度も出てくるなら、それは訪問者が求めているのに用意できていない情報です。その記事を新しく作り、索引を再構築すれば、次からはきちんと案内できるようになります。</p>
-        </div>
+        <p>自分で試した分は、下の2つの集計には入りません。画面にも「ログインした状態でチャットした質問は「管理者テスト」として別枠で集計し、下の集計（よく聞かれる質問・コンテンツギャップ）には含めません。」と書いてあります。</p>
+        <h2 id="popular">よく聞かれる質問</h2>
+        <figure class="screenshot"><img src="images/screenshots/143-analytics-popular.png" alt="多い順に10件まで出ます。同じ文の質問を、まとめて数えます。" class="lightbox-trigger" loading="lazy"><figcaption>多い順に10件まで出ます。同じ文の質問を、まとめて数えます。</figcaption></figure>
+        <ul>
+            <li>上のほうの質問は、<a href="display.html#chips">質問の例</a> に入れると、訪問者が押すだけで聞けます。</li>
+            <li>何度も聞かれることは、ページの目立つ場所に書くと、チャットを使わない人にも伝わります。</li>
+        </ul>
+        <h2 id="gap">ヒットしなかった質問（コンテンツギャップ）</h2>
+        <figure class="screenshot"><img src="images/screenshots/144-analytics-gaps.png" alt="合うページが無かった質問。多い順に10件まで出ます。" class="lightbox-trigger" loading="lazy"><figcaption>合うページが無かった質問。多い順に10件まで出ます。</figcaption></figure>
+        <p>訪問者が知りたいのに、サイトに書いていないことが分かります。</p>
+        <figure class="infographic"><img src="images/infographics/analytics-loop.png" alt="答えられない質問を見つけて、ページを足していく流れ。" class="lightbox-trigger" loading="lazy"><figcaption>答えられない質問を見つけて、ページを足していく流れ。</figcaption></figure>
+        <h3>使い方の例</h3>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「ギフト券はありますか？」が多いことに気づきます。</p>        <figure class="screenshot"><img src="images/screenshots/116-visitor-nohit.png" alt="訪問者には、見つからないと答えていました。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>訪問者には、見つからないと答えていました。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>ギフト券のページを作るか、料金のページの前のほうに書き足します。</p></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>「インデックス」タブの「今すぐ再構築」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/74-index-done.png" alt="再構築が終わったところ。" class="lightbox-trigger" loading="lazy"><figcaption>再構築が終わったところ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">4</div><div class="step-body"><p>「サンドボックス」で同じ質問をして、答えが変わったことを確かめます。</p></div></div>
+        <h2 id="history">質問と回答の履歴</h2>
+        <figure class="screenshot"><img src="images/screenshots/146-analytics-history.png" alt="新しい順に、20件ずつ出ます。" class="lightbox-trigger" loading="lazy"><figcaption>新しい順に、20件ずつ出ます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/147-analytics-columns.png" alt="1件の見方。" class="lightbox-trigger" loading="lazy"><figcaption>1件の見方。</figcaption></figure>
+        <table>
+            <thead><tr><th>番号</th><th>列</th><th>内容</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td>日時</td><td>サイトの時刻での日時</td></tr>
+                <tr><td>2</td><td>種別</td><td>「訪問者」か「管理者テスト」。記録していれば、IPアドレスとブラウザも出ます</td></tr>
+                <tr><td>3</td><td>質問・回答・案内したURL</td><td>質問の文、答えの文（長いときは途中まで）、案内したページ</td></tr>
+                <tr><td>4</td><td>結果</td><td>「回答」は合うページがあったとき、「未ヒット」は無かったとき</td></tr>
+                <tr><td>5</td><td>操作</td><td>その1件を消します</td></tr>
+            </tbody>
+        </table>
+        <h3>押されたページ</h3>
+        <figure class="screenshot"><img src="images/screenshots/148-analytics-clicked.png" alt="緑色で「✓」の付いたページが、訪問者が押したページです。" class="lightbox-trigger" loading="lazy"><figcaption>緑色で「✓」の付いたページが、訪問者が押したページです。</figcaption></figure>
+        <h3>しぼり込む</h3>
+        <figure class="screenshot"><img src="images/screenshots/145-analytics-tabs.png" alt="押すと、出す種類を切り替えられます。" class="lightbox-trigger" loading="lazy"><figcaption>押すと、出す種類を切り替えられます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/151-analytics-visitor.png" alt="「訪問者のみ」にしたところ。" class="lightbox-trigger" loading="lazy"><figcaption>「訪問者のみ」にしたところ。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/152-analytics-admin.png" alt="「管理者テストのみ」にしたところ。" class="lightbox-trigger" loading="lazy"><figcaption>「管理者テストのみ」にしたところ。</figcaption></figure>
+        <h3>ページを送る</h3>
+        <figure class="screenshot"><img src="images/screenshots/149-analytics-pager.png" alt="20件を超えると、「次へ」で古いもの、「前へ」で新しいものを見られます。" class="lightbox-trigger" loading="lazy"><figcaption>20件を超えると、「次へ」で古いもの、「前へ」で新しいものを見られます。</figcaption></figure>
+        <h2 id="csv">CSV で書き出す</h2>
+        <p>「すべてのログをCSVエクスポート」を押すと、ファイルがダウンロードされます。しぼり込みに関係なく、全部の種類が入ります。IPアドレスとブラウザは入りません。</p>
+        <div class="callout callout-note"><p><strong>補足</strong> — 文字の形式は UTF-8 です。Excel で直接開いて文字が化けるときは、Excel の「データ」→「テキストまたは CSV から」で開き、文字コードに UTF-8 を選んでください。</p></div>
+        <figure class="screenshot"><img src="images/screenshots/150-analytics-actions.png" alt="履歴の下にあるボタン。" class="lightbox-trigger" loading="lazy"><figcaption>履歴の下にあるボタン。</figcaption></figure>
+        <table>
+            <thead><tr><th>列の名前</th><th>内容</th></tr></thead>
+            <tbody>
+                <tr><td>created_at</td><td>日時（UTC。日本時間は9時間進みます）</td></tr>
+                <tr><td>is_admin</td><td>1は管理者テスト、0は訪問者</td></tr>
+                <tr><td>question・answer</td><td>質問と答え</td></tr>
+                <tr><td>top_score</td><td>いちばん近いページとの近さ</td></tr>
+                <tr><td>clicked_url</td><td>押されたページ</td></tr>
+                <tr><td>lang</td><td>質問の言葉</td></tr>
+                <tr><td>answered</td><td>1は回答、0は未ヒット</td></tr>
+            </tbody>
+        </table>
+        <h2 id="delete">履歴を消す</h2>
+        <h3>1件だけ消す</h3>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>その行の「削除」を押します。</p></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>確認の窓で「OK」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/170-dialog-delete.png" alt="1件を消すときの確認。" class="lightbox-trigger" loading="lazy"><figcaption>1件を消すときの確認。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/153-analytics-deleted.png" alt="消したあとのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>消したあとのお知らせ。</figcaption></figure></div></div>
+        <h3>まとめて消す</h3>
+        <p>今しぼり込んでいる種類だけが、まとめて消えます。ボタンに、消える件数が出ています。</p>
+        <figure class="screenshot"><img src="images/screenshots/151-analytics-visitor-actions.png" alt="「訪問者のみ」のとき。" class="lightbox-trigger" loading="lazy"><figcaption>「訪問者のみ」のとき。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/152-analytics-admin-actions.png" alt="「管理者テストのみ」のとき。" class="lightbox-trigger" loading="lazy"><figcaption>「管理者テストのみ」のとき。</figcaption></figure>
+        <table>
+            <thead><tr><th>しぼり込み</th><th>ボタン</th><th>確認の文</th></tr></thead>
+            <tbody>
+                <tr><td>すべて</td><td>履歴をすべて削除</td><td>すべての履歴を削除します。元に戻せません。よろしいですか？</td></tr>
+                <tr><td>訪問者のみ</td><td>訪問者の履歴をすべて削除</td><td>訪問者の履歴をすべて削除します。元に戻せません。よろしいですか？</td></tr>
+                <tr><td>管理者テストのみ</td><td>管理者テストの履歴をすべて削除</td><td>管理者テストの履歴をすべて削除します。元に戻せません。よろしいですか？</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/171-dialog-clear.png" alt="まとめて消すときの確認。" class="lightbox-trigger" loading="lazy"><figcaption>まとめて消すときの確認。</figcaption></figure>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 消した履歴は戻せません。残しておきたいときは、先に CSV で書き出してください。</p></div>
+        <div class="callout callout-note"><p><strong>補足</strong> — 消さなくても、<a href="privacy-safety.html#retention">ログの保存日数</a> を過ぎた分は自動で消えます。</p></div>
+        <figure class="screenshot"><img src="images/screenshots/141-analytics-full.png" alt="「分析」タブの全体。" class="lightbox-trigger" loading="lazy"><figcaption>「分析」タブの全体。</figcaption></figure>
 
         <nav class="page-nav">
-            <a href="privacy-safety.html" class="prev">&laquo; プライバシー・安全</a>
-            <a href="troubleshooting.html" class="next">トラブル・FAQ &raquo;</a>
+            <a href="privacy-safety.html">&laquo; 不正利用と個人情報</a>
+            <a href="sandbox.html">サンドボックス &raquo;</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.4</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
         </footer>
     </main>
-
     <div class="lightbox"></div>
-
     <script src="js/manual.js?v=1"></script>
 </body>
 </html>

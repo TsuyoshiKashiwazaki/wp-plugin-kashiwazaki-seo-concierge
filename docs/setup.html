@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>インストール・初期設定 - Kashiwazaki SEO Concierge マニュアル</title>
+    <title>導入の手順 - Kashiwazaki SEO Concierge マニュアル</title>
     <link rel="stylesheet" href="css/style.css?v=1">
 </head>
 <body>
@@ -11,146 +11,80 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.4</span>
+            <span class="version">v1.0.5</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
+            <li class="section-label">はじめに</li>
             <li><a href="index.html">概要</a></li>
-            <li><a href="concepts.html">仕組みと用語</a></li>
-            <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="ai-settings.html">AI・モデル設定</a></li>
-            <li><a href="index-settings.html">インデックス（索引）</a></li>
-            <li><a href="display.html">表示カスタマイズ</a></li>
-            <li><a href="privacy-safety.html">プライバシー・安全</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li class="active"><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
             <li><a href="analytics.html">分析</a></li>
-            <li><a href="troubleshooting.html">トラブル・FAQ</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
     <main class="content">
-        <h1>インストール・初期設定</h1>
-
-        <p class="lead">ここでは、インストールから公開までを順番に解説します。このページのとおりに上から進めれば、初めての方でもチャットを公開できます。</p>
-
-        <h2>はじめる前のチェックリスト</h2>
-        <p>つまずきを防ぐため、先に次を確認しましょう。</p>
-        <div class="callout callout-tip">
-            <p class="callout-title">必要なもの</p>
-            <ul>
-                <li>☐ WordPress <strong>6.0 以上</strong>（「ダッシュボード &gt; 更新」で確認できます）</li>
-                <li>☐ PHP <strong>8.0 以上</strong>（「ツール &gt; サイトヘルス &gt; 情報 &gt; サーバー」で確認できます）</li>
-                <li>☐ AIサービスの<strong>アカウント</strong>（例: OpenAI）と、<strong>支払い設定（課金の有効化）</strong></li>
-                <li>☐ そのサービスで発行した<strong>APIキー</strong>（次の手順で取得します）</li>
-                <li>☐ サイトに<strong>サイトマップ</strong>があること（多くのサイトは <code>/wp-sitemap.xml</code> が自動生成されています）</li>
-            </ul>
-        </div>
-
-        <h2>ステップ1：プラグインをインストール・有効化</h2>
-        <div class="step">
-            <span class="step-number">1</span>
-            <div class="step-body"><p>プラグインのフォルダを <code>/wp-content/plugins/</code> にアップロードします（または「プラグイン &gt; 新規追加 &gt; プラグインのアップロード」からZIPを追加）。</p></div>
-        </div>
-        <div class="step">
-            <span class="step-number">2</span>
-            <div class="step-body"><p>「プラグイン」一覧で <strong>Kashiwazaki SEO Concierge</strong> を「有効化」します。</p></div>
-        </div>
-        <div class="step">
-            <span class="step-number">3</span>
-            <div class="step-body"><p>左メニューに「<strong>Kashiwazaki SEO Concierge</strong>」が追加されます。クリックして設定画面を開きます。</p></div>
-        </div>
-        <figure class="screenshot">
-            <img src="images/screenshots/00-menu.png" alt="管理画面メニューの位置" class="lightbox-trigger">
-            <figcaption>左メニューに追加された「Kashiwazaki SEO Concierge」</figcaption>
-        </figure>
-
-        <h2>ステップ2：APIキーを取得する</h2>
-        <p>AIを使うには「APIキー（合鍵）」が必要です。ここでは一番標準的な <strong>OpenAI</strong> を例に、流れを説明します（他社でも考え方は同じです）。</p>
-        <div class="step">
-            <span class="step-number">1</span>
-            <div class="step-body"><p><strong>アカウントを作る</strong>：OpenAI の API プラットフォーム（<code>platform.openai.com</code>）にアクセスし、アカウントを作成・ログインします。</p></div>
-        </div>
-        <div class="step">
-            <span class="step-number">2</span>
-            <div class="step-body"><p><strong>支払いを設定する</strong>：「Billing（支払い）」でクレジットカードを登録し、利用を有効化します。これをしないとAPIが使えません。</p></div>
-        </div>
-        <div class="step">
-            <span class="step-number">3</span>
-            <div class="step-body"><p><strong>APIキーを発行する</strong>：「API keys」のページで「Create new secret key」を押し、表示された <code>sk-</code> で始まる文字列をコピーします。<strong>この画面を閉じると二度と表示されない</strong>ので、必ずこの場でコピーしてください。</p></div>
-        </div>
-        <div class="callout callout-warning">
-            <p class="callout-title">APIキーの取り扱い注意</p>
-            <p>APIキーは「合鍵」です。他人に渡したり、公開ページ・スクリーンショットに写したりしないでください。このプラグインはキーを暗号化して保存し、フロント（訪問者側）には絶対に出しません。万一漏れたら、サービス側でそのキーを無効化（Revoke）して作り直してください。</p>
-        </div>
-
-        <h2>ステップ3：検索AIと回答AIを設定する</h2>
-        <p>設定画面の「<strong>AI・モデル</strong>」タブを開きます。①検索AI と ②回答AI を設定します。<strong>迷ったら両方とも OpenAI</strong> がおすすめです（理由とコストは<a href="ai-settings.html">AI・モデル設定</a>で解説）。</p>
-        <div class="step">
-            <span class="step-number">1</span>
-            <div class="step-body"><p><strong>①検索AI</strong>：使うサービス＝OpenAI、モデル名＝<code>text-embedding-3-small</code>、APIキー＝先ほどコピーしたキー、を入力。</p></div>
-        </div>
-        <div class="step">
-            <span class="step-number">2</span>
-            <div class="step-body"><p><strong>②回答AI</strong>：使うサービス＝OpenAI、モデル名＝<code>gpt-4o-mini</code>、APIキー＝同じキー、を入力。</p></div>
-        </div>
-        <div class="step">
-            <span class="step-number">3</span>
-            <div class="step-body"><p>「設定を保存」を押します。</p></div>
-        </div>
-        <figure class="screenshot">
-            <img src="images/screenshots/02-ai.png" alt="AI・モデルタブの設定画面" class="lightbox-trigger">
-            <figcaption>「AI・モデル」タブ。各項目の「?」マークにカーソルを合わせると説明が出ます</figcaption>
-        </figure>
-        <div class="callout callout-warning">
-            <p>GLM（Z.AI）や Ollama Cloud は<strong>「回答AI」専用</strong>で、「検索AI（埋め込み）」には使えません。検索AIは OpenAI などの埋め込み対応サービスを選んでください。詳しくは<a href="ai-settings.html">AI・モデル設定</a>の比較表を参照。</p>
-        </div>
-
-        <h2>ステップ4：索引（インデックス）を作る</h2>
-        <p>「<strong>インデックス</strong>」タブを開き、サイトマップのURL（通常 <code>https://あなたのサイト/wp-sitemap.xml</code>）を確認して、「<strong>今すぐ再構築</strong>」を押します。ページ数に応じて少し時間がかかります。完了するとページ数が表示されます。</p>
-        <figure class="screenshot">
-            <img src="images/screenshots/03-index.png" alt="インデックスタブ" class="lightbox-trigger">
-            <figcaption>「インデックス」タブ。サイトマップを指定して再構築します</figcaption>
-        </figure>
-        <div class="callout callout-note">
-            <p>タグやカテゴリーのページなど、案内に不要なページは「除外ルール」で外せます（例: <code>/tag/</code> や <code>/category/</code> を1行ずつ）。詳しくは<a href="index-settings.html">インデックス</a>を参照。</p>
-        </div>
-
-        <h2>ステップ5：公開前にサンドボックスでテストする</h2>
-        <p>いきなり公開せず、まず「<strong>サンドボックス</strong>」タブで動作を確認しましょう。これが「公開前の安全確認」です。</p>
-        <div class="step">
-            <span class="step-number">1</span>
-            <div class="step-body"><p>想定される質問（例:「料金は？」「〇〇について教えて」）を入力して「テスト実行」。</p></div>
-        </div>
-        <div class="step">
-            <span class="step-number">2</span>
-            <div class="step-body"><p>回答文・案内される候補ページ・関連スコアが表示されます。意図したページが案内されるか確認します。</p></div>
-        </div>
-        <figure class="screenshot">
-            <img src="images/screenshots/07-sandbox.png" alt="サンドボックスタブ" class="lightbox-trigger">
-            <figcaption>「サンドボックス」タブ。公開前に回答品質を確認できます</figcaption>
-        </figure>
-        <div class="callout callout-tip">
-            <p>うまく案内されないときは、(1) 索引が作成済みか、(2) 除外しすぎていないか、(3) そもそも該当ページがサイトに存在するか、を確認しましょう。詳しくは<a href="troubleshooting.html">トラブル・FAQ</a>へ。</p>
-        </div>
-
-        <h2>ステップ6：公開して見た目を整える</h2>
-        <p>サイトを開くと、右下にチャットボタンが出ます。クリックして質問してみましょう。問題なければ公開完了です。ボタンの文言・チャットのタイトル・回答アイコン画像・色・最初のあいさつなどは「<strong>表示</strong>」タブで自由に変更できます（詳しくは<a href="display.html">表示カスタマイズ</a>）。</p>
-        <figure class="screenshot">
-            <img src="images/screenshots/21-widget-open.png" alt="実際のチャット会話例（質問・回答・案内ページ）" class="lightbox-trigger">
-            <figcaption>実際の会話例：質問すると、回答とともに関連ページが関連度スコア付きで案内されます（タイトル・回答アイコンは「表示」タブで変更可）</figcaption>
-        </figure>
+        <h1>導入の手順</h1>
+        <p class="lead">プラグインを入れてから、チャットが動くまでの手順です。APIキーが手元にあれば、設定は数分で終わります。索引づくりは、ページの数が多いほど時間がかかります。</p>
+        <figure class="infographic"><img src="images/infographics/setup-steps.png" alt="公開までの流れ。" class="lightbox-trigger" loading="lazy"><figcaption>公開までの流れ。</figcaption></figure>
+        <h2>始める前に</h2>
+        <ul>
+            <li>WordPress 6.0 以上、PHP 8.0 以上が必要です。</li>
+            <li>OpenAI などの APIキーを用意します（<a href="api-key.html">APIキーの用意</a>）。</li>
+        </ul>
+        <p>PHP の番号は、WordPress の「ツール」→「サイトヘルス」→「情報」→「サーバー」で見られます。</p>
+        <figure class="screenshot"><img src="images/screenshots/10-setup-php.png" alt="PHP の番号が出るところ。" class="lightbox-trigger" loading="lazy"><figcaption>PHP の番号が出るところ。</figcaption></figure>
+        <h2>手順</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p><strong>プラグインを入れます。</strong> WordPress の「プラグイン」→「プラグインを追加」→「プラグインのアップロード」を開き、ZIPファイルを選んで「今すぐインストール」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/01-setup-upload.png" alt="ZIPファイルを選ぶところ。" class="lightbox-trigger" loading="lazy"><figcaption>ZIPファイルを選ぶところ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p><strong>有効化します。</strong> プラグインの一覧で「有効化」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/02-setup-inactive.png" alt="「有効化」を押します。" class="lightbox-trigger" loading="lazy"><figcaption>「有効化」を押します。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/03-setup-active.png" alt="有効になると、「設定」が出ます。" class="lightbox-trigger" loading="lazy"><figcaption>有効になると、「設定」が出ます。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p><strong>設定画面を開きます。</strong> 左のメニューの「Kashiwazaki SEO Concierge」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/04-setup-menu.png" alt="左のメニューに項目が増えます。" class="lightbox-trigger" loading="lazy"><figcaption>左のメニューに項目が増えます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/05-setup-first.png" alt="はじめて開いたところ。足りない設定が、上にお知らせで出ます。" class="lightbox-trigger" loading="lazy"><figcaption>はじめて開いたところ。足りない設定が、上にお知らせで出ます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/06-setup-first-notices.png" alt="はじめに出る2つのお知らせ。APIキーを保存し、索引を作ると消えます。" class="lightbox-trigger" loading="lazy"><figcaption>はじめに出る2つのお知らせ。APIキーを保存し、索引を作ると消えます。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">4</div><div class="step-body"><p><strong>サイトマップのURLを入れます。</strong> 「一般」タブの「サイトマップのURL」に、<code style="overflow-wrap:anywhere">https://あなたのサイト/wp-sitemap.xml</code> を入れて「設定を保存」を押します（<a href="general.html">一般タブ</a>）。</p>        <figure class="screenshot"><img src="images/screenshots/31-general-sitemap_url-input.png" alt="サイトマップのURLを入れたところ。" class="lightbox-trigger" loading="lazy"><figcaption>サイトマップのURLを入れたところ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">5</div><div class="step-body"><p><strong>APIキーを入れます。</strong> 「AI・モデル」タブの「検索AI：APIキー」と「回答AI：APIキー」に貼り付けて、「設定を保存」を押します。どちらも OpenAI なら、同じキーを両方に入れます。</p>        <figure class="screenshot"><img src="images/screenshots/41-ai-key-typed.png" alt="APIキーを貼り付けたところ。文字は見えません。" class="lightbox-trigger" loading="lazy"><figcaption>APIキーを貼り付けたところ。文字は見えません。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/54-saved.png" alt="保存できると、このお知らせが出ます。" class="lightbox-trigger" loading="lazy"><figcaption>保存できると、このお知らせが出ます。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">6</div><div class="step-body"><p><strong>索引を作ります。</strong> 「インデックス」タブの「今すぐ再構築」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/72-index-press.png" alt="「今すぐ再構築」を押します。" class="lightbox-trigger" loading="lazy"><figcaption>「今すぐ再構築」を押します。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/74-index-done.png" alt="「検索対象」に数字が出れば、できあがりです。" class="lightbox-trigger" loading="lazy"><figcaption>「検索対象」に数字が出れば、できあがりです。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">7</div><div class="step-body"><p><strong>試します。</strong> 「サンドボックス」タブで質問を入れて、「テスト実行」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/162-sandbox-result.png" alt="答えとページが出れば、正しく動いています。" class="lightbox-trigger" loading="lazy"><figcaption>答えとページが出れば、正しく動いています。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">8</div><div class="step-body"><p><strong>サイトで見ます。</strong> サイトを開くと、右下にチャットのボタンが出ています。</p>        <figure class="screenshot"><img src="images/screenshots/90-visitor-page.png" alt="何も変えていないときの見た目。" class="lightbox-trigger" loading="lazy"><figcaption>何も変えていないときの見た目。</figcaption></figure></div></div>
+        <div class="callout callout-warning"><p><strong>注意</strong> — プラグインを有効にすると、設定の途中でもサイトにボタンが出ます。準備が終わるまで人の多い場所に出したくないときは、先に「表示」タブの「チャットを表示するページ」を「トップページのみ」などにしてください。</p></div>
+        <p>次は、<a href="checklist.html">公開前の確認</a> で、料金の上限と見た目を確かめます。</p>
 
         <nav class="page-nav">
-            <a href="concepts.html" class="prev">&laquo; 仕組みと用語</a>
-            <a href="ai-settings.html" class="next">AI・モデル設定 &raquo;</a>
+            <a href="visitor.html">&laquo; 訪問者から見た画面</a>
+            <a href="api-key.html">APIキーの用意 &raquo;</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.4</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
         </footer>
     </main>
-
     <div class="lightbox"></div>
-
     <script src="js/manual.js?v=1"></script>
 </body>
 </html>

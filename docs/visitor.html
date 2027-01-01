@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>訪問者から見た画面 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li class="active"><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>訪問者から見た画面</h1>
+        <p class="lead">チャットが、訪問者にどう見えるか、どう動くかを説明します。</p>
+        <h2>ボタンを押すと開きます</h2>
+        <figure class="screenshot"><img src="images/screenshots/95-nice-closed.png" alt="チャットを閉じているとき。右下にボタンだけが出ます。" class="lightbox-trigger" loading="lazy"><figcaption>チャットを閉じているとき。右下にボタンだけが出ます。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/96-nice-open.png" alt="ボタンを押すと、質問の画面が開きます。" class="lightbox-trigger" loading="lazy"><figcaption>ボタンを押すと、質問の画面が開きます。</figcaption></figure>
+        <h2>画面の各部分</h2>
+        <figure class="screenshot"><img src="images/screenshots/110-visitor-parts.png" alt="チャット画面の各部分。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>チャット画面の各部分。</figcaption></figure>
+        <table>
+            <thead><tr><th>番号</th><th>部分</th><th>説明</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td>タイトル</td><td><a href="display.html#widget-title">チャット画面のタイトル</a> の文字が出ます</td></tr>
+                <tr><td>2</td><td>閉じるボタン</td><td>「×」で閉じます。キーボードの Esc キーでも閉じます</td></tr>
+                <tr><td>3</td><td>あいさつ</td><td><a href="display.html#initial">最初に表示するあいさつ</a> の文が出ます</td></tr>
+                <tr><td>4</td><td>質問の例</td><td>押すと、その質問がそのまま送られます</td></tr>
+                <tr><td>5</td><td>入力欄</td><td>質問を書くところです</td></tr>
+                <tr><td>6</td><td>送信ボタン</td><td>質問を送ります</td></tr>
+            </tbody>
+        </table>
+        <h2>質問してから答えが出るまで</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>入力欄に質問を書きます。</p>        <figure class="screenshot"><img src="images/screenshots/111-visitor-typed.png" alt="質問を入力したところ。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>質問を入力したところ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>「送信」を押します。答えを待つあいだは「考えています…」と出ます。このあいだは、次の質問は送れません。</p>        <figure class="screenshot"><img src="images/screenshots/112-visitor-thinking.png" alt="答えを待っているところ。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>答えを待っているところ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>答えと、参考になるページのカードが出ます。</p>        <figure class="screenshot"><img src="images/screenshots/113-visitor-answer.png" alt="答えが出たところ。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>答えが出たところ。</figcaption></figure></div></div>
+        <h2>案内するページのカード</h2>
+        <figure class="screenshot"><img src="images/screenshots/114-visitor-card.png" alt="カードの例。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,560px)"><figcaption>カードの例。</figcaption></figure>
+        <p>カードには、ページの題名、すすめる理由、質問との近さ（score）、ページの更新日が出ます。押すとページが開きます。押されたページは「分析」に記録されます。</p>
+        <h2>ページを移っても会話は残ります</h2>
+        <p>会話は、タブを閉じるまで残ります（新しいほうから50件まで）。別のページへ移ったあとでチャットを開くと、続きから話せます。</p>
+        <figure class="screenshot"><img src="images/screenshots/115-visitor-kept.png" alt="別のページへ移ったあと。前の会話が残っています。" class="lightbox-trigger" loading="lazy"><figcaption>別のページへ移ったあと。前の会話が残っています。</figcaption></figure>
+        <h2>答えの種類</h2>
+        <table>
+            <thead><tr><th>場面</th><th>出るもの</th></tr></thead>
+            <tbody>
+                <tr><td>合うページがある</td><td>答えの文と、ページのカード</td></tr>
+                <tr><td>あいさつや雑談</td><td>短い会話の文だけ</td></tr>
+                <tr><td>合うページが無い</td><td>見つからなかったことを伝える短い文</td></tr>
+                <tr><td>「最新の」と聞かれた</td><td>更新日の新しいページを優先した答え</td></tr>
+                <tr><td>AIが使えない</td><td>決まった文。優先して表示するURLがあれば、そのページ</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/117-visitor-hello.png" alt="あいさつには、短い文で返します。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>あいさつには、短い文で返します。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/118-visitor-latest.png" alt="「最新の」と聞かれたとき。更新日の新しいページを優先します。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>「最新の」と聞かれたとき。更新日の新しいページを優先します。</figcaption></figure>
+        <h2>質問を受け付けないとき</h2>
+        <table>
+            <thead><tr><th>場面</th><th>訪問者に出る文</th></tr></thead>
+            <tbody>
+                <tr><td>短い時間に何度も送った</td><td>リクエストが多すぎます。しばらくしてからもう一度お試しください。</td></tr>
+                <tr><td>禁止ワードが入っている</td><td>申し訳ありませんが、その内容にはお答えできません。</td></tr>
+                <tr><td>個人情報が入っている（送らない設定のとき）</td><td>プライバシー保護のため、個人情報は入力しないでください。質問は送信されませんでした。</td></tr>
+                <tr><td>通信できない</td><td>通信エラーが発生しました。時間をおいて再度お試しください。</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/121-visitor-rate.png" alt="短い時間に何度も送ったとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>短い時間に何度も送ったとき。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/125-visitor-neterror.png" alt="通信できなかったとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>通信できなかったとき。</figcaption></figure>
+        <h2>スマホでの見え方</h2>
+        <p>画面の幅が600px以下のときは、文字の無い丸いボタンになります。ほかの固定ボタンと重なりにくくするためです。</p>
+        <figure class="screenshot"><img src="images/screenshots/122-mobile-closed.png" alt="スマホで閉じているとき。右下の丸いボタンを押します。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,300px)"><figcaption>スマホで閉じているとき。右下の丸いボタンを押します。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/123-mobile-open.png" alt="スマホで開いたとき。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,300px)"><figcaption>スマホで開いたとき。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/124-mobile-answer.png" alt="スマホで質問の例を押したところ。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,300px)"><figcaption>スマホで質問の例を押したところ。</figcaption></figure>
+
+        <nav class="page-nav">
+            <a href="concepts.html">&laquo; 仕組み</a>
+            <a href="setup.html">導入の手順 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

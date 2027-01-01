@@ -27,6 +27,39 @@ class Ks_Concierge_Settings {
 	const PROVIDERS = array( 'openai', 'zai', 'ollama', 'custom' );
 
 	/**
+	 * Answer-AI model a fresh install starts with, and the one the settings
+	 * screen suggests when OpenAI is selected.
+	 */
+	const DEFAULT_CHAT_MODEL = 'gpt-6-luna';
+
+	/**
+	 * Option recording that an upgrade replaced a saved model, until the
+	 * administrator next saves the AI settings.
+	 */
+	const MODEL_REPLACED_KEY = 'ks_concierge_model_replaced';
+
+	/**
+	 * OpenAI chat models that stop answering on 2027-01-14, all with the same
+	 * replacement named by OpenAI (gpt-6-luna).
+	 *
+	 * Changing the default does nothing for a site that has saved its settings,
+	 * because the old name is stored there; the v10 migration uses this list.
+	 *
+	 * @see https://developers.openai.com/api/docs/deprecations
+	 */
+	const RETIRED_OPENAI_CHAT_MODELS = array(
+		'gpt-4o',
+		'gpt-4o-2024-08-06',
+		'gpt-4o-2024-11-20',
+		'gpt-4o-mini',
+		'gpt-4o-mini-2024-07-18',
+		'gpt-4.1',
+		'gpt-4.1-2025-04-14',
+		'gpt-4.1-mini',
+		'gpt-4.1-mini-2025-04-14',
+	);
+
+	/**
 	 * Cached settings array.
 	 *
 	 * @var array<string,mixed>|null
@@ -68,7 +101,7 @@ class Ks_Concierge_Settings {
 			'custom_chat_price_out'  => 0.0,
 			'custom_embed_paid'      => true,
 			'custom_chat_paid'       => true,
-			'chat_model'         => 'gpt-4o-mini',
+			'chat_model'         => self::DEFAULT_CHAT_MODEL,
 			'embeddings_model'   => 'text-embedding-3-small',
 			'embeddings_dims'    => 1536,
 			'candidate_count'    => 10,

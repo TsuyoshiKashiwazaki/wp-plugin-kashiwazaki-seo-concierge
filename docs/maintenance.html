@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>更新・無効化・削除 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li class="active"><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>更新・無効化・削除</h1>
+        <p class="lead">プラグインを新しくするとき、いったん止めるとき、消すときに、何が残って何が消えるかを説明します。</p>
+        <figure class="infographic"><img src="images/infographics/update-remove.png" alt="更新と無効化では残ります。削除すると、すべて消えます。" class="lightbox-trigger" loading="lazy"><figcaption>更新と無効化では残ります。削除すると、すべて消えます。</figcaption></figure>
+        <table>
+            <thead><tr><th>操作</th><th>設定・キー</th><th>索引</th><th>履歴</th><th>チャットのボタン</th></tr></thead>
+            <tbody>
+                <tr><td>更新</td><td>残る</td><td>残る</td><td>残る</td><td>出たまま</td></tr>
+                <tr><td>無効化</td><td>残る</td><td>残る</td><td>残る</td><td>消える</td></tr>
+                <tr><td>削除</td><td>消える</td><td>消える</td><td>消える</td><td>消える</td></tr>
+            </tbody>
+        </table>
+        <h2>更新する</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「分析」の履歴が大事なら、先に CSV で書き出します。</p>        <figure class="screenshot"><img src="images/screenshots/150-analytics-actions.png" alt="「すべてのログをCSVエクスポート」。" class="lightbox-trigger" loading="lazy"><figcaption>「すべてのログをCSVエクスポート」。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>「プラグイン」→「プラグインを追加」→「プラグインのアップロード」で、新しい ZIP を選びます。</p>        <figure class="screenshot"><img src="images/screenshots/01-setup-upload.png" alt="ZIPファイルを選ぶところ。" class="lightbox-trigger" loading="lazy"><figcaption>ZIPファイルを選ぶところ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>「アップロードしたもので現在のものを置き換える」を押します。設定は、そのまま残ります。</p></div></div>
+        <div class="step"><div class="step-number">4</div><div class="step-body"><p>「Kashiwazaki SEO Concierge」の画面を開き、お知らせが出ていないかを見ます。</p>        <figure class="screenshot"><img src="images/screenshots/60-ai-replaced.png" alt="使っていたモデルの提供が終わるときは、替わったことが出ます。" class="lightbox-trigger" loading="lazy"><figcaption>使っていたモデルの提供が終わるときは、替わったことが出ます。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">5</div><div class="step-body"><p>「サンドボックス」で質問を1つ試します。</p>        <figure class="screenshot"><img src="images/screenshots/162-sandbox-result.png" alt="答えが出れば、正しく動いています。" class="lightbox-trigger" loading="lazy"><figcaption>答えが出れば、正しく動いています。</figcaption></figure></div></div>
+        <div class="callout callout-note"><p><strong>補足</strong> — 1.0.5 への更新では、索引のページを1回だけ自動で読み直します。終わるまでは、今までの索引で答えます。検索AIの料金がかかるのは、読み込む文章が変わったページの分だけです。</p></div>
+        <h2>いったん止める（無効化）</h2>
+        <p>プラグインの一覧で「無効化」を押します。チャットのボタンが消え、自動更新も止まります。設定・索引・履歴は残ります。</p>
+        <figure class="screenshot"><img src="images/screenshots/03-setup-active.png" alt="「無効化」を押します。" class="lightbox-trigger" loading="lazy"><figcaption>「無効化」を押します。</figcaption></figure>
+        <p>もう一度「有効化」すると、前の設定のまま動きます。止めていたあいだに記事を足したときは、「今すぐ再構築」を押してください。</p>
+        <figure class="screenshot"><img src="images/screenshots/02-setup-inactive.png" alt="「有効化」で戻ります。" class="lightbox-trigger" loading="lazy"><figcaption>「有効化」で戻ります。</figcaption></figure>
+        <div class="callout callout-tip"><p><strong>おすすめ</strong> — 全部は止めずに、出す場所だけ減らしたいときは、「表示」タブの <a href="display-place.html#place">チャットを表示するページ</a> を使います。</p></div>
+        <h2>消す（削除）</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>必要なら、履歴を CSV で書き出します。</p></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>「無効化」してから「削除」を押します。</p></div></div>
+        <div class="callout callout-warning"><p><strong>注意</strong> — 設定・APIキー・索引・履歴が、すべて消えます。元には戻せません。もう一度入れたときは、最初の設定からやり直しです。</p></div>
+        <p>AIのサービスで作ったAPIキーは、サービスの側に残ります。使わないなら、サービスの画面で無効にしてください。</p>
+        <h2>ふだんの手入れ</h2>
+        <table>
+            <thead><tr><th>いつ</th><th>すること</th></tr></thead>
+            <tbody>
+                <tr><td>週に1回</td><td>「分析」で、ヒットしなかった質問を見ます</td></tr>
+                <tr><td>月に1回</td><td>AIのサービスの画面で、料金を見ます。「インデックス」タブで、リンク切れの件数を見ます</td></tr>
+                <tr><td>記事をまとめて直したとき</td><td>「今すぐ再構築」を押します</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/78-index-dead.png" alt="リンク切れの確かめ方。" class="lightbox-trigger" loading="lazy"><figcaption>リンク切れの確かめ方。</figcaption></figure>
+
+        <nav class="page-nav">
+            <a href="examples.html">&laquo; 目的別の設定例</a>
+            <a href="troubleshooting.html">困ったときは &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

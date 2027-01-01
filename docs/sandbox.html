@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>サンドボックス - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li class="active"><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>サンドボックス</h1>
+        <p class="lead">管理画面の中で質問を試せる場所です。訪問者には見えません。設定を変えたあとや、公開の前に使います。</p>
+        <figure class="screenshot"><img src="images/screenshots/160-sandbox-empty.png" alt="「サンドボックス」タブ。見出しは「品質テスト用サンドボックス」です。" class="lightbox-trigger" loading="lazy"><figcaption>「サンドボックス」タブ。見出しは「品質テスト用サンドボックス」です。</figcaption></figure>
+        <h2>使い方</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「質問を入力…」の欄に、質問を書きます。</p>        <figure class="screenshot"><img src="images/screenshots/161-sandbox-typed.png" alt="質問を入力したところ。" class="lightbox-trigger" loading="lazy"><figcaption>質問を入力したところ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>「テスト実行」を押します。</p></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>下に、答えと案内するページが出ます。</p>        <figure class="screenshot"><img src="images/screenshots/162-sandbox-result.png" alt="結果の例。" class="lightbox-trigger" loading="lazy"><figcaption>結果の例。</figcaption></figure></div></div>
+        <h2>結果の見方</h2>
+        <figure class="screenshot"><img src="images/screenshots/163-sandbox-card.png" alt="案内するページ1件分。" class="lightbox-trigger" loading="lazy"><figcaption>案内するページ1件分。</figcaption></figure>
+        <table>
+            <thead><tr><th>表示</th><th>意味</th></tr></thead>
+            <tbody>
+                <tr><td>青い文字</td><td>ページの題名。押すとページが開きます</td></tr>
+                <tr><td>その下の文</td><td>そのページをすすめる理由</td></tr>
+                <tr><td>score</td><td>質問との近さ。大きいほど近いという意味です</td></tr>
+                <tr><td>日付</td><td>ページの更新日</td></tr>
+                <tr><td>fallback</td><td>合うページが無かったときや、AIが使えなかったときに出ます</td></tr>
+            </tbody>
+        </table>
+        <h3>fallback と出たとき</h3>
+        <figure class="screenshot"><img src="images/screenshots/165-sandbox-nohit.png" alt="「fallback: chat」は、合うページが無く、短い会話の文で答えたという意味です。" class="lightbox-trigger" loading="lazy"><figcaption>「fallback: chat」は、合うページが無く、短い会話の文で答えたという意味です。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/166-sandbox-error.png" alt="「fallback: embed_error」は、検索AIを呼べなかったという意味です。「AI・モデル」タブのお知らせを見てください。" class="lightbox-trigger" loading="lazy"><figcaption>「fallback: embed_error」は、検索AIを呼べなかったという意味です。「AI・モデル」タブのお知らせを見てください。</figcaption></figure>
+        <h2>試すとよい質問</h2>
+        <table>
+            <thead><tr><th>種類</th><th>例</th><th>見るところ</th></tr></thead>
+            <tbody>
+                <tr><td>よくある質問</td><td>料金はいくらですか？</td><td>数字が正しいか</td></tr>
+                <tr><td>言い方を変えた質問</td><td>いくらかかりますか？</td><td>同じページを案内するか</td></tr>
+                <tr><td>サイトに無いこと</td><td>ギフト券はありますか？</td><td>無いと答えるか</td></tr>
+                <tr><td>新しさを聞く質問</td><td>最新のお知らせは？</td><td>新しいページを案内するか</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/164-sandbox-kids.png" alt="別の質問の例。" class="lightbox-trigger" loading="lazy"><figcaption>別の質問の例。</figcaption></figure>
+        <h2>知っておくこと</h2>
+        <ul>
+            <li>サンドボックスでも、AIの料金はかかります。回数や金額の上限にも数えます。</li>
+            <li>前の答えの控えは使わず、毎回AIに聞きます。設定を変えた結果が、すぐ分かります。</li>
+            <li>質問は「管理者テスト」として「分析」に残ります。</li>
+        </ul>
+
+        <nav class="page-nav">
+            <a href="analytics.html">&laquo; 分析</a>
+            <a href="examples.html">目的別の設定例 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

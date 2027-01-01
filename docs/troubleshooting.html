@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>トラブル・FAQ - Kashiwazaki SEO Concierge マニュアル</title>
+    <title>困ったときは - Kashiwazaki SEO Concierge マニュアル</title>
     <link rel="stylesheet" href="css/style.css?v=1">
 </head>
 <body>
@@ -11,142 +11,131 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.4</span>
+            <span class="version">v1.0.5</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
+            <li class="section-label">はじめに</li>
             <li><a href="index.html">概要</a></li>
-            <li><a href="concepts.html">仕組みと用語</a></li>
-            <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="ai-settings.html">AI・モデル設定</a></li>
-            <li><a href="index-settings.html">インデックス（索引）</a></li>
-            <li><a href="display.html">表示カスタマイズ</a></li>
-            <li><a href="privacy-safety.html">プライバシー・安全</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
             <li><a href="analytics.html">分析</a></li>
-            <li><a href="troubleshooting.html">トラブル・FAQ</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li class="active"><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
     <main class="content">
-        <h1>トラブル・FAQ</h1>
-
-        <p class="lead">よくあるトラブルと解決方法、そしてよくある質問（FAQ）をまとめました。困ったときはまずここを確認してください。</p>
-
-        <h2>トラブルシューティング</h2>
-
-        <h3>チャットボタンがサイトに表示されない</h3>
-        <ul>
-            <li>プラグインが「有効化」されているか確認します。</li>
-            <li>「<a href="display.html">表示</a>」タブの「チャットを表示するページ」が、見ているページと合っているか確認します（例:「トップページのみ」になっていないか）。</li>
-            <li><strong>ブラウザのキャッシュ</strong>が原因のこともあります。スーパーリロード（Windows: <code>Ctrl+Shift+R</code> / Mac: <code>Cmd+Shift+R</code>）を試します。</li>
-            <li>キャッシュ系プラグインやPWA（Service Worker）を使っている場合は、後述の「キャッシュ」の項目を参照。</li>
-        </ul>
-
-        <h3>「該当するページが見つかりませんでした」ばかり出る</h3>
-        <ul>
-            <li>「<a href="index-settings.html">インデックス</a>」で索引が作成済みか（ページ数が表示されるか）を確認します。未作成なら「今すぐ再構築」。</li>
-            <li>質問に対応するページがサイトに実在するか確認します。無いテーマは案内できません（「<a href="analytics.html">分析</a>」のコンテンツギャップが参考になります）。</li>
-            <li>除外ルールで対象を外しすぎていないか確認します。</li>
-            <li>コスト上限・回数上限に達していないか（「<a href="privacy-safety.html">プライバシー・安全</a>」）。達していると安全装置で「該当なし」に切り替わります。</li>
-        </ul>
-
-        <h3>「通信エラーが発生しました」と出る</h3>
-        <ul>
-            <li>APIキーが正しいか（「<a href="ai-settings.html">AI・モデル</a>」タブ）。キーの打ち間違い・期限切れ・無効化に注意。</li>
-            <li>AIサービス側で支払い設定（課金）が有効になっているか。</li>
-            <li>サーバーから外部（AIサービス）への通信がブロックされていないか。レンタルサーバーの設定や、外部接続を制限するプラグイン・定数に注意。</li>
-            <li>選んだAIサービスが一時的に混雑している場合があります。少し時間をおいて再度試します。</li>
-            <li>管理画面に表示される案内文は失敗の理由ごとに変わります。<strong>まず表示されている文言を読んでください</strong>（下記「「検索AIの呼び出しが失敗しています」と表示される」を参照）。APIキーと無関係の原因でもこの欄に出ます。</li>
-        </ul>
-
-        <h3>回答が英語になってしまう</h3>
-        <ul>
-            <li>本プラグインは日本語で質問されれば日本語で答えるように作られています。改善版で対策済みです。最新版を使っているか確認してください。</li>
-            <li>「<a href="ai-settings.html">AI・モデル</a>」の「AIへの指示文」に英語の指示が入っていないか確認します。</li>
-        </ul>
-
-        <h3>設定を変えたのに反映されない（キャッシュ）</h3>
-        <ul>
-            <li>まずスーパーリロード（<code>Ctrl+Shift+R</code> / <code>Cmd+Shift+R</code>）。</li>
-            <li><strong>PWA（Service Worker）</strong>を導入している場合、通常のリロードでは古い表示が残ることがあります。<strong>シークレット／プライベートウィンドウ</strong>で開くと確実に最新が表示されます。または、ブラウザの開発者ツールで「Service Worker の登録解除」「サイトデータの消去」を行います。</li>
-            <li>キャッシュ系プラグインを使っている場合は、そのプラグインでキャッシュを削除します。</li>
-        </ul>
-
-        <h3>索引の再構築が終わらない／時間がかかる</h3>
-        <ul>
-            <li>ページ数が多いと時間がかかります。完了表示が出るまで待ちます。</li>
-            <li>検索AIのAPIキー・支払い設定を確認します。</li>
-            <li>コスト上限に達していると途中で止まります。上限を確認します。</li>
-            <li>設定の保存や「今すぐ再構築」を行うと、休止中のページも含めてすべて対象に戻ります（下記「同じページが何度も失敗する」を参照）。</li>
-        </ul>
-
-        <h3>「検索AIの呼び出しが失敗しています」と表示される</h3>
-        <p>メッセージには失敗の理由がそのまま出ます。理由ごとに対処が変わります。</p>
-        <ul>
-            <li><strong>「このURLはページではなくファイル（画像やPDFなど）でした」</strong> … 索引の取り込み元（サイトマップや llms.txt）に、記事ではなく画像・PDFのURLが混ざっています。取り込み元から外すか、「<a href="index-settings.html">インデックス</a>」の除外ルールで除外してください。該当ページは自動で対象から外れるため、放置しても課金や再発は起きません。</li>
-            <li><strong>「タイトルも説明文も取得できませんでした」</strong> … 中身が空のページ、またはログインが必要なページの可能性があります。除外ルールでの除外を検討してください。</li>
-            <li><strong>「返ってきたベクトルの次元数が設定と一致しません」</strong> … 「<a href="ai-settings.html">AI・モデル</a>」の検索AIモデルと次元数の組み合わせが合っていません。モデルを一覧から選び直すと次元数も自動で合います。</li>
-            <li><strong>APIキー・上限に関する文言</strong> … 表示された内容に従って、キーまたは上限を確認します。</li>
-        </ul>
-        <p>原因が解消され、次の索引作成が成功すると、この表示は自動的に消えます。</p>
-
-        <h3>同じページが何度も失敗する（休止のしくみ）</h3>
-        <p>取り込めないページを毎回呼び出し続けると費用が無駄になるため、<strong>3回続けて失敗したページは約1週間、索引の対象から外れます</strong>（削除はされません）。</p>
-        <ul>
-            <li>原因を直したあとすぐ試したいときは、「<a href="ai-settings.html">AI・モデル</a>」の設定を保存するか、「<a href="index-settings.html">インデックス</a>」の「今すぐ再構築」を押してください。休止がすべて解除され、対象に戻ります。</li>
-            <li>1週間待った場合も自動で再試行されます。</li>
-        </ul>
-
-        <h3>外部サイトからチャットを呼び出すと拒否される</h3>
-        <p>チャットの送信先は、<strong>同じサイトからの呼び出しだけを受け付けます</strong>（他サイトに勝手に使われるのを防ぐため）。通常のブラウザ表示では自動的に条件を満たすので、設定は不要です。</p>
-        <ul>
-            <li>別ドメインにウィジェットを埋め込みたい場合は、テーマや専用プラグインで <code>ks_concierge_allowed_origins</code> フィルターに許可したいドメインを追加してください。</li>
-            <li>拒否が起きた場合は「<a href="privacy-safety.html">プライバシー・安全</a>」タブに、どこからの呼び出しが拒否されたかが表示されます。</li>
-        </ul>
-
-        <h2>よくある質問（FAQ）</h2>
-
-        <div class="callout callout-note">
-            <p class="callout-title">Q. 無料で使えますか？</p>
-            <p>プラグイン自体は使えますが、AIの利用は各サービスの<strong>従量課金</strong>です。OpenAI 等のアカウントと支払い設定が必要です。使いすぎは「<a href="privacy-safety.html">プライバシー・安全</a>」の上限で防げます。</p>
-        </div>
-        <div class="callout callout-note">
-            <p class="callout-title">Q. どのAIサービスを選べばいいですか？</p>
-            <p>迷ったら検索AI・回答AIの<strong>両方を OpenAI</strong>。回答AIだけ GLM や Ollama に変えることもできますが、検索AIは OpenAI 等の埋め込み対応サービスが必要です（<a href="ai-settings.html">比較表</a>）。</p>
-        </div>
-        <div class="callout callout-note">
-            <p class="callout-title">Q. APIキーは安全に保管されますか？</p>
-            <p>はい。キーは暗号化して保存し、<strong>フロント（訪問者側）には一切出力しません</strong>。万一漏れた場合は、サービス側でそのキーを無効化して作り直してください。</p>
-        </div>
-        <div class="callout callout-note">
-            <p class="callout-title">Q. 記事を追加したら、何かする必要がありますか？</p>
-            <p>「<a href="index-settings.html">インデックス</a>」で索引を再構築すると新しい記事が案内対象になります。自動（定期）再構築を設定しておけば手間がかかりません。</p>
-        </div>
-        <div class="callout callout-note">
-            <p class="callout-title">Q. 自分でテストした質問は分析に混ざりますか？</p>
-            <p>混ざりません。ログイン中のあなたの質問は「管理者テスト」として別枠で集計され、訪問者の集計には含まれません（<a href="analytics.html">分析</a>）。</p>
-        </div>
-        <div class="callout callout-note">
-            <p class="callout-title">Q. タグやカテゴリーのページを案内させたくない</p>
-            <p>「<a href="index-settings.html">インデックス</a>」の除外ルールに <code>/tag/</code> や <code>/category/</code> を1行ずつ追加して再構築してください。いつでも解除できます。</p>
-        </div>
-        <div class="callout callout-note">
-            <p class="callout-title">Q. スマホでチャットボタンが小さい「💁」になるのはなぜ？</p>
-            <p>仕様です。スマホでは他の固定ボタンと重ならないよう、自動的に小さな丸ボタンになります。タップで通常どおり開きます（<a href="display.html">表示カスタマイズ</a>）。</p>
-        </div>
+        <h1>困ったときは</h1>
+        <p class="lead">症状から、原因と直し方を探せます。管理画面に文が出ているときは、<a href="messages.html">メッセージ一覧</a> も見てください。</p>
+        <h2>まず見るところ</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「Kashiwazaki SEO Concierge」の画面を開き、上にお知らせが出ていないかを見ます。</p>        <figure class="screenshot"><img src="images/screenshots/06-setup-first-notices.png" alt="お知らせは、どのタブでも上に出ます。" class="lightbox-trigger" loading="lazy"><figcaption>お知らせは、どのタブでも上に出ます。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>「インデックス」タブの「検索対象」が0でないかを見ます。</p>        <figure class="screenshot"><img src="images/screenshots/81-index-count-before.png" alt="件数を見ます。" class="lightbox-trigger" loading="lazy"><figcaption>件数を見ます。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>「サンドボックス」で質問を1つ試します。ここで答えが出れば、AIと索引は動いています。</p>        <figure class="screenshot"><img src="images/screenshots/162-sandbox-result.png" alt="正しく動いているとき。" class="lightbox-trigger" loading="lazy"><figcaption>正しく動いているとき。</figcaption></figure></div></div>
+        <h2 id="no-button">ボタンがサイトに出ない</h2>
+        <table>
+            <thead><tr><th>原因</th><th>直し方</th></tr></thead>
+            <tbody>
+                <tr><td>プラグインが有効になっていない</td><td>プラグインの一覧で「有効化」を押します</td></tr>
+                <tr><td>出すページをしぼっている</td><td>「表示」タブの「チャットを表示するページ」を見ます</td></tr>
+                <tr><td>キャッシュが残っている</td><td>キャッシュのプラグインやサーバーの控えを消し、シークレットウィンドウで見ます</td></tr>
+                <tr><td>ほかの固定ボタンの下に隠れている</td><td>テーマやほかのプラグインの固定ボタンを、いったん外して見ます</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/98-display-places.png" alt="「チャットを表示するページ」の設定。" class="lightbox-trigger" loading="lazy"><figcaption>「チャットを表示するページ」の設定。</figcaption></figure>
+        <h2 id="not-found">「該当するページが見つかりませんでした」と出る</h2>
+        <p>この文は、AIを呼べなかったときに出ます。</p>
+        <figure class="screenshot"><img src="images/screenshots/84-visitor-fallback.png" alt="この文が出た画面。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>この文が出た画面。</figcaption></figure>
+        <table>
+            <thead><tr><th>原因</th><th>直し方</th></tr></thead>
+            <tbody>
+                <tr><td>索引がまだ無い</td><td>「インデックス」タブで「今すぐ再構築」を押します</td></tr>
+                <tr><td>APIキーが無い・違う</td><td>「AI・モデル」タブでキーを入れ直します</td></tr>
+                <tr><td>上限に達した</td><td>「プライバシー・安全」タブの上限を上げるか、戻るまで待ちます</td></tr>
+                <tr><td>AIのサービスが混んでいる</td><td>しばらく待ちます。自動で戻ります</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/59-ai-err-limit.png" alt="上限に達したときのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>上限に達したときのお知らせ。</figcaption></figure>
+        <h2 id="not-answered">ページに書いてあるのに、答えられない</h2>
+        <table>
+            <thead><tr><th>原因</th><th>直し方</th></tr></thead>
+            <tbody>
+                <tr><td>書いてある場所が、ページの後ろのほう</td><td>索引に入るのは、説明文と本文の先頭を合わせて600文字までです。前のほうか、説明文に書きます</td></tr>
+                <tr><td>直したあと、索引が古いまま</td><td>「今すぐ再構築」を押します</td></tr>
+                <tr><td>そのページが外れている</td><td>「検索から除外するURL」と、リンク切れの表を見ます</td></tr>
+                <tr><td>1つのページに話題が多すぎる</td><td>話題ごとにページを分けます</td></tr>
+            </tbody>
+        </table>
+        <figure class="infographic"><img src="images/infographics/page-text.png" alt="索引に入る場所。" class="lightbox-trigger" loading="lazy"><figcaption>索引に入る場所。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/79-index-dead-table.png" alt="リンク切れの表に、そのページが無いかを見ます。" class="lightbox-trigger" loading="lazy"><figcaption>リンク切れの表に、そのページが無いかを見ます。</figcaption></figure>
+        <h2 id="old">答えが古い</h2>
+        <p>記事を直したあと「今すぐ再構築」を押してください。前の答えの控えも消えます。</p>
+        <figure class="screenshot"><img src="images/screenshots/72-index-press.png" alt="「今すぐ再構築」を押します。" class="lightbox-trigger" loading="lazy"><figcaption>「今すぐ再構築」を押します。</figcaption></figure>
+        <h2 id="wrong">答えの内容がまちがっている</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>案内されたページを開き、書いてある内容を見ます。ページが古ければ、ページを直します。</p></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>別のページの内容が混ざっているときは、古いページを消すか、「検索から除外するURL」に入れます。</p></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>答え方を直したいときは、「AIへの指示文」に注文を書きます。</p></div></div>
+        <div class="step"><div class="step-number">4</div><div class="step-body"><p>「今すぐ再構築」を押し、「サンドボックス」でもう一度試します。</p></div></div>
+        <div class="callout callout-warning"><p><strong>注意</strong> — AIの答えは、いつも正しいとは限りません。料金や契約など大事なことは、ページで確かめてもらえるように、案内のカードといっしょに見せています。</p></div>
+        <h2 id="language">答えの言葉がちがう</h2>
+        <p>質問と同じ言葉で答えるように指示していますが、モデルによっては、外国語の質問に日本語で答えることがあります。そのときは「AIへの指示文」に「質問と同じ言語で答えてください。」と書いて、試してください。</p>
+        <figure class="screenshot"><img src="images/screenshots/31-ai-system_prompt-input.png" alt="「AIへの指示文」の欄。" class="lightbox-trigger" loading="lazy"><figcaption>「AIへの指示文」の欄。</figcaption></figure>
+        <h2 id="index-stuck">索引が増えない・終わらない</h2>
+        <table>
+            <thead><tr><th>原因</th><th>直し方</th></tr></thead>
+            <tbody>
+                <tr><td>サイトマップのURLが空か、まちがっている</td><td>ブラウザでそのURLを開いて、一覧が出るかを見ます</td></tr>
+                <tr><td>検索AIのキーが無い・違う</td><td>「AI・モデル」タブを見ます</td></tr>
+                <tr><td>上限に達した</td><td>「プライバシー・安全」タブを見ます</td></tr>
+                <tr><td>サイトに人が来ていない</td><td>裏の作業は、サイトに人が来たときに進みます。サイトを何度か開いてください</td></tr>
+            </tbody>
+        </table>
+        <figure class="screenshot"><img src="images/screenshots/73-index-running.png" alt="裏で進んでいるとき。" class="lightbox-trigger" loading="lazy"><figcaption>裏で進んでいるとき。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/07-general-sitemap-index.png" alt="サイトマップが開けるかを確かめます。" class="lightbox-trigger" loading="lazy"><figcaption>サイトマップが開けるかを確かめます。</figcaption></figure>
+        <h2 id="models">モデルの一覧が出ない</h2>
+        <figure class="screenshot"><img src="images/screenshots/51-ai-fetch-error.png" alt="ボタンの下に理由が出ます。" class="lightbox-trigger" loading="lazy"><figcaption>ボタンの下に理由が出ます。</figcaption></figure>
+        <p>キーを入れてから押してください。保存はしなくてもかまいません。一覧が出なくても、モデル名を手で入れれば使えます。</p>
+        <h2 id="cache">見た目を変えたのに変わらない</h2>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「設定を保存しました。」と出たかを見ます。</p>        <figure class="screenshot"><img src="images/screenshots/54-saved.png" alt="保存できたとき。" class="lightbox-trigger" loading="lazy"><figcaption>保存できたとき。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>サイトをシークレットウィンドウで開きます。</p></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>それでも前のままなら、キャッシュのプラグイン・サーバー・CDN の控えを消します。</p></div></div>
+        <h2 id="busy">「リクエストが多すぎます」と出る</h2>
+        <p>短い時間に何度も送ったときに出ます。1分ほど待つと使えます。会社や学校など、同じ回線からたくさんの人が使うと、まとめて数えられることがあります。「連投制限：回数」を増やしてください。Cloudflare を使っているサイトは、「Cloudflare 経由のサイト」を有効にします。</p>
+        <figure class="screenshot"><img src="images/screenshots/121-visitor-rate.png" alt="訪問者に出る画面。" class="lightbox-trigger" loading="lazy" style="max-width:min(100%,420px)"><figcaption>訪問者に出る画面。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/31-privacy-trust_cloudflare-input.png" alt="Cloudflare を使っているサイトの設定。" class="lightbox-trigger" loading="lazy"><figcaption>Cloudflare を使っているサイトの設定。</figcaption></figure>
 
         <nav class="page-nav">
-            <a href="analytics.html" class="prev">&laquo; 分析</a>
-            <span></span>
+            <a href="maintenance.html">&laquo; 更新・無効化・削除</a>
+            <a href="messages.html">メッセージ一覧 &raquo;</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.4</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
         </footer>
     </main>
-
     <div class="lightbox"></div>
-
     <script src="js/manual.js?v=1"></script>
 </body>
 </html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>よくある質問 - Kashiwazaki SEO Concierge マニュアル</title>
+    <link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+    <button class="hamburger-btn" aria-label="メニューを開く">&#9776;</button>
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
+            <span class="version">v1.0.5</span>
+            <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
+        </div>
+        <ul>
+            <li class="section-label">はじめに</li>
+            <li><a href="index.html">概要</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
+            <li><a href="analytics.html">分析</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li class="active"><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
+        </ul>
+    </nav>
+    <main class="content">
+        <h1>よくある質問</h1>
+        <p class="lead">使い始める前と、使っているときによく聞かれることです。</p>
+        <h2>料金</h2>
+        <h3>プラグインは無料ですか？</h3>
+        <p>はい。ただし、AIの利用料は、OpenAI などのサービスに直接払います。<a href="cost.html#example">料金の目安</a> を見てください。</p>
+        <h3>料金が高くなりすぎませんか？</h3>
+        <p>初めから、1日5ドル・1か月50ドルで止まる設定になっています。もっと低くすることもできます。</p>
+        <h3>ChatGPT の有料プランに入っています。それで使えますか？</h3>
+        <p>使えません。ChatGPT のプランと、API の契約は別です。<a href="api-key.html">APIキーの用意</a> を見てください。</p>
+        <h3>質問が来なければ、料金はかかりませんか？</h3>
+        <p>質問が無くても、記事を足したり直したりすると、索引づくりの料金が少しかかります。</p>
+        <h2>答えについて</h2>
+        <h3>サイトに書いていないことを答えますか？</h3>
+        <p>サイトのページをもとに答えるように指示しています。合うページが無いときは、ページを案内せずに短い文で返します。ただし、AIなので、まちがうこともあります。公開の前に <a href="sandbox.html">サンドボックス</a> で試してください。</p>
+        <h3>PDF の中身も答えられますか？</h3>
+        <p>いいえ。読み込むのは、サイトのページだけです。PDF の内容を答えさせたいときは、同じことをページにも書いてください。</p>
+        <h3>会員だけのページは読まれますか？</h3>
+        <p>ログインしないと見られないページの中身は、読み込みません。サイトマップに載っていて、だれでも開けるページが対象です。</p>
+        <h3>何語で使えますか？</h3>
+        <p>日本語で作っています。ほかの言葉の質問には、同じ言葉で答えるように指示していますが、モデルによって日本語になることがあります。</p>
+        <h3>前に「無い」と答えた質問は、ページを足せば答えられますか？</h3>
+        <p>はい。ページを足して索引を新しくすると、次の質問から新しい内容で答えます。</p>
+        <h2>設定について</h2>
+        <h3>どのAIを選べばよいですか？</h3>
+        <p>迷ったら、検索AIも回答AIも OpenAI にしてください。モデルは、初めの値のままで使えます。</p>
+        <h3>APIキーは、ほかの人に見えませんか？</h3>
+        <p>暗号にして保存し、訪問者の画面には出しません。管理画面にも、保存したあとは出ません。</p>
+        <h3>記事を書いたら、毎回ボタンを押しますか？</h3>
+        <p>いいえ。自動更新（初めは毎日）で取り込みます。すぐに答えに出したいときだけ、「今すぐ再構築」を押します。</p>
+        <h3>スマホでボタンの文字が出ません</h3>
+        <p>そういう作りです。画面がせまいので、丸いボタンだけになります。</p>
+        <h3>ボタンの場所は変えられますか？</h3>
+        <p>設定の画面には、場所を変える項目はありません。右下に出ます。</p>
+        <h2>記録について</h2>
+        <h3>自分で試した質問は、分析に混ざりますか？</h3>
+        <p>混ざりません。管理者としてログインしているときの質問は、「管理者テスト」として別に数えます。</p>
+        <h3>質問はどこに送られますか？</h3>
+        <p>設定した検索AIと回答AIのサービスに送られます。そのほかに、自分のサイトの中に履歴として残ります。</p>
+        <h3>会話は、ほかの訪問者に見えますか？</h3>
+        <p>見えません。会話は、その人のブラウザのタブの中だけに残り、タブを閉じると消えます。</p>
+
+        <nav class="page-nav">
+            <a href="messages.html">&laquo; メッセージ一覧</a>
+            <a href="glossary.html">用語集 &raquo;</a>
+        </nav>
+
+        <footer class="manual-footer">
+            <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
+        </footer>
+    </main>
+    <div class="lightbox"></div>
+    <script src="js/manual.js?v=1"></script>
+</body>
+</html>

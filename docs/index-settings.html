@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>インデックス（索引） - Kashiwazaki SEO Concierge マニュアル</title>
+    <title>索引を作る・直す - Kashiwazaki SEO Concierge マニュアル</title>
     <link rel="stylesheet" href="css/style.css?v=1">
 </head>
 <body>
@@ -11,118 +11,116 @@
     <nav class="sidebar">
         <div class="sidebar-header">
             <h2 style="color:#fff;">Kashiwazaki SEO Concierge</h2>
-            <span class="version">v1.0.4</span>
+            <span class="version">v1.0.5</span>
             <img src="images/main-visual.png" alt="" style="width:100%;border-radius:4px;margin-top:8px;">
         </div>
         <ul>
+            <li class="section-label">はじめに</li>
             <li><a href="index.html">概要</a></li>
-            <li><a href="concepts.html">仕組みと用語</a></li>
-            <li><a href="setup.html">インストール・初期設定</a></li>
-            <li><a href="ai-settings.html">AI・モデル設定</a></li>
-            <li><a href="index-settings.html">インデックス（索引）</a></li>
-            <li><a href="display.html">表示カスタマイズ</a></li>
-            <li><a href="privacy-safety.html">プライバシー・安全</a></li>
+            <li><a href="concepts.html">仕組み</a></li>
+            <li><a href="visitor.html">訪問者から見た画面</a></li>
+            <li class="section-label">使い始める</li>
+            <li><a href="setup.html">導入の手順</a></li>
+            <li><a href="api-key.html">APIキーの用意</a></li>
+            <li><a href="checklist.html">公開前の確認</a></li>
+            <li class="section-label">設定</li>
+            <li><a href="general.html">一般タブ</a></li>
+            <li><a href="ai-settings.html">検索AIの設定</a></li>
+            <li><a href="ai-chat.html">回答AIの設定</a></li>
+            <li><a href="ai-advanced.html">AIの詳細設定</a></li>
+            <li class="active"><a href="index-settings.html">索引を作る・直す</a></li>
+            <li><a href="index-rules.html">自動更新と対象ページ</a></li>
+            <li><a href="display.html">チャットの見た目</a></li>
+            <li><a href="display-place.html">出すページとGA4</a></li>
+            <li><a href="cost.html">料金の上限</a></li>
+            <li><a href="privacy-safety.html">不正利用と個人情報</a></li>
+            <li class="section-label">使いながら</li>
             <li><a href="analytics.html">分析</a></li>
-            <li><a href="troubleshooting.html">トラブル・FAQ</a></li>
+            <li><a href="sandbox.html">サンドボックス</a></li>
+            <li><a href="examples.html">目的別の設定例</a></li>
+            <li><a href="maintenance.html">更新・無効化・削除</a></li>
+            <li class="section-label">困ったとき</li>
+            <li><a href="troubleshooting.html">困ったときは</a></li>
+            <li><a href="messages.html">メッセージ一覧</a></li>
+            <li><a href="faq.html">よくある質問</a></li>
+            <li><a href="glossary.html">用語集</a></li>
         </ul>
     </nav>
     <main class="content">
-        <h1>インデックス（索引）</h1>
-
-        <p class="lead">「インデックス」タブでは、AIが検索の材料にする「索引」を作ります。索引はサイトのページをAIが読み込んで作るデータで、これがないとチャットは何も案内できません。</p>
-
-        <figure class="screenshot">
-            <img src="images/screenshots/03-index.png" alt="インデックスタブ" class="lightbox-trigger">
-            <figcaption>「インデックス」タブ。サイトマップの指定と再構築を行います</figcaption>
-        </figure>
-
-        <h2>索引の材料：サイトマップと llms.txt</h2>
+        <h1>索引を作る・直す</h1>
+        <p class="lead">「インデックス」タブの上の部分です。索引の今の状態を見て、作り直しやリンクの確認ができます。</p>
+        <figure class="screenshot"><img src="images/screenshots/21-index-map.png" alt="「インデックス」タブ。" class="lightbox-trigger" loading="lazy"><figcaption>「インデックス」タブ。</figcaption></figure>
         <table>
-            <thead><tr><th style="width:26%;">材料</th><th>説明</th></tr></thead>
+            <thead><tr><th>番号</th><th>項目</th><th>くわしい説明</th></tr></thead>
             <tbody>
-                <tr><td>サイトマップ</td><td>サイト内ページの一覧（通常 <code>/wp-sitemap.xml</code>）。ここに載っているページが索引の対象になります。</td></tr>
-                <tr><td>llms.txt（任意）</td><td>AI向けにサイトの要点をまとめたテキスト。あれば索引の補助に使われます。無くても動作します。各行の説明文（<code>[タイトル](URL): 説明</code> または <code>- 説明</code>）は300文字まで要約として使われ、説明文のない行はページ本文から要約を取得します。相対URL（<code>/price/</code> など）は llms.txt の場所を基準に補完されます。</td></tr>
+                <tr><td>1</td><td>件数</td><td><a href="#count">件数の見方</a></td></tr>
+                <tr><td>2</td><td>今すぐ再構築</td><td><a href="#rebuild">索引を作る</a></td></tr>
+                <tr><td>3</td><td>リンクを今すぐチェック</td><td><a href="#links">リンクを確かめる</a></td></tr>
+                <tr><td>4</td><td>自動更新の間隔</td><td><a href="index-rules.html#interval">自動更新と対象ページ</a></td></tr>
+                <tr><td>5</td><td>検索から除外するURL</td><td><a href="index-rules.html#exclude">自動更新と対象ページ</a></td></tr>
+                <tr><td>6</td><td>優先して表示するURL</td><td><a href="index-rules.html#priority">自動更新と対象ページ</a></td></tr>
+                <tr><td>7</td><td>リンク到達性チェック</td><td><a href="index-rules.html#reach">自動更新と対象ページ</a></td></tr>
+                <tr><td>8</td><td>設定を保存</td><td>4〜7の内容を保存します</td></tr>
             </tbody>
         </table>
-        <div class="callout callout-note">
-            <p>サイトマップのURLが分からない場合は、ブラウザで <code>https://あなたのサイト/wp-sitemap.xml</code> を開いてみてください。XMLが表示されればそれが使えます。表示されない場合は、SEOプラグインのサイトマップURL（例: <code>/sitemap.xml</code>）を指定します。</p>
-        </div>
-        <p>サイトマップ／llms.txt のURLは「一般」タブで設定します。</p>
-        <figure class="screenshot">
-            <img src="images/screenshots/01-general.png" alt="一般タブ（サイトマップ・llms.txtのURL設定）" class="lightbox-trigger">
-            <figcaption>「一般」タブ。サイトマップ／llms.txt のURLなど全体に関わる基本設定を行います</figcaption>
-        </figure>
-
-        <h2>索引を作る・作り直す（再構築）</h2>
-        <p>ページを追加・更新したら索引を作り直すと、最新の内容が案内に反映されます。再構築には2つの方法があります。</p>
-        <div class="feature-cards">
-            <div class="feature-card">
-                <h3>手動で再構築</h3>
-                <p>「今すぐ再構築」ボタンを押すと、その場で索引を作り直します。設定直後や、まとめて記事を更新した直後に使います。</p>
-            </div>
-            <div class="feature-card">
-                <h3>自動（定期）再構築</h3>
-                <p>WordPressの定期処理（cron）で、決めた間隔で自動的に再構築します。更新が多いサイトは自動にしておくと手間がかかりません。</p>
-            </div>
-        </div>
-        <div class="callout callout-tip">
-            <p><strong>使い分けの目安</strong>：記事をたまに書くサイトは「手動」で十分。頻繁に更新するサイトは「自動」にしておくと、案内が常に最新に保たれます。なお、再構築のたびに検索AI（埋め込み）の費用が少しかかります（<a href="ai-settings.html">コストの考え方</a>）。</p>
-        </div>
-        <div class="callout callout-warning">
-            <p>WordPressのcronはサイトへのアクセスをきっかけに動きます。アクセスが極端に少ないサイトでは定期再構築が遅れることがあります。確実に最新化したいときは「今すぐ再構築」を使ってください。</p>
-        </div>
-
-        <h2>不要なページを除外する（除外ルール）</h2>
-        <p>タグ一覧やカテゴリー一覧など、案内先として不要なページは「除外ルール」で索引から外せます。<strong>パスの一部分を1行に1つ</strong>書くと、それを含むURLが除外されます。</p>
+        <h2 id="count">件数の見方</h2>
+        <figure class="screenshot"><img src="images/screenshots/81-index-count-before.png" alt="インデックスの状態。" class="lightbox-trigger" loading="lazy"><figcaption>インデックスの状態。</figcaption></figure>
         <table>
-            <thead><tr><th style="width:30%;">入力例</th><th>意味</th></tr></thead>
+            <thead><tr><th>表示</th><th>意味</th></tr></thead>
             <tbody>
-                <tr><td><code>/tag/</code></td><td>URLに <code>/tag/</code> を含むページ（タグ一覧）を除外</td></tr>
-                <tr><td><code>/category/</code></td><td>URLに <code>/category/</code> を含むページ（カテゴリー一覧）を除外</td></tr>
-                <tr><td><code>/author/</code></td><td>URLに <code>/author/</code> を含むページ（著者アーカイブ）を除外</td></tr>
+                <tr><td>最終更新</td><td>最後に索引を更新した日時。UTC（世界の標準の時刻）なので、日本時間は9時間進みます</td></tr>
+                <tr><td>検索対象</td><td>答えに使えるページの数</td></tr>
+                <tr><td>除外</td><td>「検索から除外するURL」で外したページの数</td></tr>
+                <tr><td>リンク切れ</td><td>開けなかったページと、サイトマップから無くなったページの数</td></tr>
+                <tr><td>全</td><td>合計</td></tr>
             </tbody>
         </table>
-        <div class="callout callout-note">
-            <p>除外ルールは<strong>ハードコードではなく、いつでも変更・解除できます</strong>。ルールを消して再構築すれば、また案内対象に戻ります。除外しても、すでに作った検索用データは保持されるため、解除しても再びすぐ検索対象になります。</p>
-        </div>
-
-        <h2>記事以外のURLが取り込まれたとき</h2>
-        <p>取り込み元（サイトマップや llms.txt）に、記事ではなく<strong>画像・PDFなどのファイルのURL</strong>が含まれていることがあります。WordPress の「添付ファイルのページ」は URL に拡張子が付かないため、一見すると記事と見分けがつきません。</p>
-        <p>本プラグインは取得した中身の種類を見て<strong>ページでないものは検索用データを作らず、自動的に対象から外します</strong>（削除はしません）。そのとき「AI・モデル」タブに「このURLはページではなくファイル（画像やPDFなど）でした」と表示され、対象のURLが分かります。</p>
+        <h2 id="rebuild">今すぐ再構築</h2>
+        <p>ページの一覧を読み直して、索引を新しくします。</p>
+        <figure class="screenshot"><img src="images/screenshots/75-index-rebuild-help.png" alt="「?」の説明。" class="lightbox-trigger" loading="lazy"><figcaption>「?」の説明。</figcaption></figure>
+        <h3>はじめて作るとき</h3>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「一般」タブのサイトマップのURLと、「AI・モデル」タブのAPIキーを、先に保存しておきます。</p></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>「インデックス」タブを開きます。まだ作っていないときは、件数がすべて0です。</p>        <figure class="screenshot"><img src="images/screenshots/70-index-empty.png" alt="索引を作る前。" class="lightbox-trigger" loading="lazy"><figcaption>索引を作る前。</figcaption></figure>
+        <figure class="screenshot"><img src="images/screenshots/71-index-notbuilt.png" alt="作るまでは、どのタブにもこのお知らせが出ます。" class="lightbox-trigger" loading="lazy"><figcaption>作るまでは、どのタブにもこのお知らせが出ます。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">3</div><div class="step-body"><p>「今すぐ再構築」を押します。</p>        <figure class="screenshot"><img src="images/screenshots/72-index-press.png" alt="「今すぐ再構築」を押します。" class="lightbox-trigger" loading="lazy"><figcaption>「今すぐ再構築」を押します。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">4</div><div class="step-body"><p>ページが多いときは、25ページずつ裏で進みます。画面を閉じても続きます。</p>        <figure class="screenshot"><img src="images/screenshots/73-index-running.png" alt="裏で続いているとき。画面を開き直すと、件数が増えていきます。" class="lightbox-trigger" loading="lazy"><figcaption>裏で続いているとき。画面を開き直すと、件数が増えていきます。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">5</div><div class="step-body"><p>終わると、次のお知らせが出ます。</p>        <figure class="screenshot"><img src="images/screenshots/74-index-done.png" alt="すべて終わったとき。" class="lightbox-trigger" loading="lazy"><figcaption>すべて終わったとき。</figcaption></figure></div></div>
+        <h3>押したほうがよいとき</h3>
         <ul>
-            <li>放置しても費用はかかりません。約1週間おきに再確認するだけです。</li>
-            <li>根本的に無くしたい場合は、<strong>取り込み元（サイトマップ／llms.txt）の生成設定で添付ファイルのページを出力しない</strong>ようにするか、上記の除外ルールで除外してください。</li>
+            <li>記事を足した・直したあと、すぐに答えに反映したいとき</li>
+            <li>サイトマップのURLを変えたとき</li>
+            <li>答えの内容が古いと感じたとき</li>
         </ul>
-
-        <h2>リンク到達性チェック（壊れたリンクを案内しない）</h2>
-        <p>索引したページが実際に開けるかを定期的に確認し、<strong>見つからない（404）・エラー（403・500・タイムアウト等）のページを回答候補から自動で外します</strong>。ページが復旧すれば、自動で案内対象に戻ります。一時的なサーバーの不調で正常なページを誤って外さないよう、<strong>404・410 は即時、その他のエラーは2回続けて失敗したとき</strong>に外す設計です。</p>
-        <p>「インデックス」タブ上部の<strong>状態</strong>に、<code>検索対象</code>・<code>除外</code>・<code>リンク切れ</code>の件数と、リンク切れページの一覧（URL・種別／状態・確認日時）が表示されます。<strong>「リンクを今すぐチェック」</strong>ボタンを押すと、その場で全ページの到達性を確認できます（件数が多い場合は分割して進むため、完了まで数分かかることがあります）。</p>
-        <div class="callout callout-note">
-            <p>この機能は「設定」の<strong>リンク到達性チェック</strong>でオン／オフできます（通常はオンのままで構いません）。Cloudflare 等のWAFがボットにだけ 403 を返す環境もあるため、403 などは即時ではなく2回連続失敗で除外します。</p>
-        </div>
-
-        <h2>うまく索引できないときは</h2>
-        <ul>
-            <li>サイトマップURLが正しいか（ブラウザで開けるか）を確認</li>
-            <li>検索AI（埋め込み）のAPIキーが「<a href="ai-settings.html">AI・モデル</a>」タブで設定済みか</li>
-            <li>「<a href="privacy-safety.html">プライバシー・安全</a>」のコスト上限に達していないか</li>
-            <li>除外ルールで対象を外しすぎていないか</li>
-        </ul>
-        <p>さらに詳しくは<a href="troubleshooting.html">トラブル・FAQ</a>を参照してください。</p>
+        <p>再構築をすると、前の答えの控えも消えるので、同じ質問にも新しい内容で答えます。</p>
+        <div class="callout callout-note"><p><strong>補足</strong> — 検索AIの料金がかかるのは、新しいページと、読み込む文章が変わったページの分だけです。同じ内容のページに、もう一度料金はかかりません。</p></div>
+        <figure class="infographic"><img src="images/infographics/page-text.png" alt="索引に入るのは、説明文と本文の先頭を合わせて600文字までです。" class="lightbox-trigger" loading="lazy"><figcaption>索引に入るのは、説明文と本文の先頭を合わせて600文字までです。</figcaption></figure>
+        <h2 id="links">リンクを今すぐチェック</h2>
+        <p>索引のすべてのページを開いてみて、開けないページを答えの候補から外します。</p>
+        <figure class="screenshot"><img src="images/screenshots/76-index-links-help.png" alt="「?」の説明。" class="lightbox-trigger" loading="lazy"><figcaption>「?」の説明。</figcaption></figure>
+        <div class="step"><div class="step-number">1</div><div class="step-body"><p>「リンクを今すぐチェック」を押します。裏で少しずつ進みます。</p>        <figure class="screenshot"><img src="images/screenshots/77-index-link-start.png" alt="確認を始めたときのお知らせ。" class="lightbox-trigger" loading="lazy"><figcaption>確認を始めたときのお知らせ。</figcaption></figure></div></div>
+        <div class="step"><div class="step-number">2</div><div class="step-body"><p>しばらくしてから「インデックス」タブを開き直します。開けないページがあれば、表で出ます。</p>        <figure class="screenshot"><img src="images/screenshots/78-index-dead.png" alt="リンク切れが3件あるとき。" class="lightbox-trigger" loading="lazy"><figcaption>リンク切れが3件あるとき。</figcaption></figure></div></div>
+        <figure class="screenshot"><img src="images/screenshots/79-index-dead-table.png" alt="リンク切れの表。" class="lightbox-trigger" loading="lazy"><figcaption>リンク切れの表。</figcaption></figure>
+        <table>
+            <thead><tr><th>列</th><th>意味</th></tr></thead>
+            <tbody>
+                <tr><td>ページURL</td><td>開けなかったページ。押すと開きます</td></tr>
+                <tr><td>種別・状態</td><td>404（ページが無い）、500（サーバーのエラー）などの番号。「ソースから消失」は、サイトマップから無くなったページ</td></tr>
+                <tr><td>確認日時</td><td>最後に確かめた日時（UTC）</td></tr>
+            </tbody>
+        </table>
+        <figure class="infographic"><img src="images/infographics/linkcheck.png" alt="開けなくなったページは外れ、直れば戻ります。" class="lightbox-trigger" loading="lazy"><figcaption>開けなくなったページは外れ、直れば戻ります。</figcaption></figure>
 
         <nav class="page-nav">
-            <a href="ai-settings.html" class="prev">&laquo; AI・モデル設定</a>
-            <a href="display.html" class="next">表示カスタマイズ &raquo;</a>
+            <a href="ai-advanced.html">&laquo; AIの詳細設定</a>
+            <a href="index-rules.html">自動更新と対象ページ &raquo;</a>
         </nav>
 
         <footer class="manual-footer">
             <p>作者: <a href="https://www.tsuyoshikashiwazaki.jp/profile/" target="_blank" rel="noopener">柏崎剛（Tsuyoshi Kashiwazaki）</a></p>
-            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.4</p>
+            <p>プラグイン: Kashiwazaki SEO Concierge v1.0.5</p>
         </footer>
     </main>
-
     <div class="lightbox"></div>
-
     <script src="js/manual.js?v=1"></script>
 </body>
 </html>
